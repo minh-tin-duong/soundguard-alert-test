@@ -143,19 +143,41 @@
       const dirRow = el("div", { flex: "0 0 auto", display: "flex", justifyContent: "center" });
       body.appendChild(dirRow);
       let dirText = null;
+      let picto = null;
       if (screen === "pictogram") {
         const img = el("img", { height: `${38 * s}px`, width: "auto", maxWidth: "100%", objectFit: "contain",
                                 display: "block" });
         img.alt = "";
         img.src = opts.directionImage;
         dirRow.appendChild(img);
-        const sym = el("img", {
-          position: "absolute", left: `${9 * s}px`, top: `${9 * s}px`, width: `calc(100% - ${18 * s}px)`,
-          height: `calc(100% - ${18 * s}px)`, objectFit: "contain", display: "block",
+        // since Dec 2, 2026: the alarm's name above the picture, exactly as the text alert's first line (bold, a rule
+        // under it), at the size the text alert gives it (fitText below measures the hidden text panel); the five
+        // names are laid on top of each other so every alarm has the same size. The picture fills the rest of the panel with
+        // the text alert's 6 pt margins (each symbol file is cropped to its drawing, so every symbol fills that box).
+        panel.style.flexDirection = "column";
+        panel.style.justifyContent = "flex-start";
+        panel.style.padding = `${6 * s}px ${6 * s}px 0`;
+        const top = el("div", { flex: "0 0 auto", display: "flex", flexDirection: "column", alignItems: "center",
+                                color: PANEL_INK, width: "100%" });
+        const names = el("div", { display: "grid", textAlign: "center", justifyItems: "center" });
+        const nameEls = opts.words.names.map((name, i) => {
+          const n = el("div", { gridArea: "1 / 1", fontWeight: "700", whiteSpace: "pre", lineHeight: String(LINE),
+                                visibility: i === opts.words.hazardIndex ? "visible" : "hidden" }, name);
+          names.appendChild(n);
+          return n;
         });
+        const rule = el("div", { background: PANEL_INK, flex: "0 0 auto" });
+        top.append(names, rule);
+        panel.appendChild(top);
+        const symBox = el("div", { flex: "1 1 auto", minHeight: "0", width: "100%", boxSizing: "border-box",
+                                   padding: `0 0 ${6 * s}px`, display: "flex" });
+        const sym = el("img", { flex: "1 1 auto", minWidth: "0", minHeight: "0", width: "100%", height: "100%",
+                                objectFit: "contain", display: "block" });
         sym.alt = "";
         sym.src = opts.symbol;
-        panel.appendChild(sym);
+        symBox.appendChild(sym);
+        panel.appendChild(symBox);
+        picto = { nameEls, rule };
       } else {
         dirText = el("div", {
           color: directionColor(opts.words.directionKey, light), fontWeight: "800", whiteSpace: "pre",
@@ -178,13 +200,17 @@
           if (dirText.scrollWidth <= avail + 0.5) break;
         }
       }
-      // the text panel: the five wordings on top of each other, the largest scale at which they all fit
-      if (screen === "text") {
-        const stack = el("div", { display: "grid", color: PANEL_INK, textAlign: "center" });
+      // the text panel: the five wordings on top of each other, the largest scale at which they all fit. The pictogram
+      // measures the same text panel, hidden, and gives its name line the size the text alert would use.
+      const fitText = (hidden) => {
+        const stack = el("div", hidden
+          ? { display: "grid", color: PANEL_INK, textAlign: "center", position: "absolute", visibility: "hidden",
+              left: "0", top: "0" }
+          : { display: "grid", color: PANEL_INK, textAlign: "center" });
         const items = opts.words.names.map((name, i) => {
           const item = el("div", {
             gridArea: "1 / 1", display: "flex", flexDirection: "column", alignItems: "center",
-            justifyContent: "center", visibility: i === opts.words.hazardIndex ? "visible" : "hidden",
+            justifyContent: "center", visibility: !hidden && i === opts.words.hazardIndex ? "visible" : "hidden",
           });
           const n = el("div", { fontWeight: "700", whiteSpace: "pre", lineHeight: String(LINE) }, name);
           const rule = el("div", { background: PANEL_INK, flex: "0 0 auto" });
@@ -197,6 +223,7 @@
         panel.appendChild(stack);
         const availW = panel.clientWidth - 12 * s;
         const availH = panel.clientHeight - 12 * s;
+        let chosen = TEXT_SCALES[TEXT_SCALES.length - 1];
         for (const [k, nameMin] of TEXT_SCALES) {
           for (const it of items) {
             it.item.style.gap = `${4 * k * s}px`;
@@ -207,8 +234,18 @@
           }
           const rect = stack.getBoundingClientRect();
           const sw = Math.max(rect.width, ...items.map((it) => Math.max(it.n.scrollWidth, it.mean.scrollWidth)));
-          if (sw <= availW + 0.5 && rect.height <= availH + 0.5) break;
+          if (sw <= availW + 0.5 && rect.height <= availH + 0.5) { chosen = [k, nameMin]; break; }
         }
+        if (hidden) stack.remove();
+        return chosen;
+      };
+      if (screen === "text") fitText(false);
+      if (picto) {
+        const [k, nameMin] = fitText(true);
+        for (const n of picto.nameEls) n.style.fontSize = `${Math.max(nameMin, 12 * k) * s}px`;
+        picto.rule.style.width = `${90 * k * s}px`;
+        picto.rule.style.height = `${1 * s}px`;
+        picto.rule.style.margin = `${4 * k * s}px 0`;
       }
     }
 
