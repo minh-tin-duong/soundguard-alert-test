@@ -9,9 +9,14 @@
   <title>Alert Recognition Test</title>
   <link rel="icon" href="data:,">
   <script>
-    // iPhone or iPad (iPadOS reports a Mac with touch): room for the browser's bar over the bottom of the page (style.css --ios-bar)
-    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
+    // iPhone or iPad (iPadOS reports a Mac with touch): room for the browser's bar over the bottom of the page (style.css --ios-bar).
+    // web 1.11: only Safari's floating bar lies over the page; Chrome, Firefox, Edge and in-app browsers (Zalo, Facebook...)
+    // keep their bar below the page, so they get no extra room (ios-own-bar).
+    var ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
       document.documentElement.classList.add("ios");
+      if (/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Zalo|FBAN|FBAV|Instagram|Line\//.test(ua)) document.documentElement.classList.add("ios-own-bar");
+    }
   </script>
   <link rel="stylesheet" href="style.css">
 </head>
