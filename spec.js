@@ -205,7 +205,8 @@ window.ALERT_TEST_SPEC = {
   "layout": "Two numbered cards on one screen, no scrolling: card 1 'Which hazard?' with the 5 alarm buttons in 2 columns (all five the same size; the 5th centred below the other four), card 2 'Which direction?' with the 3 direction buttons in one row. The order of the buttons is still drawn at random per alert and logged. The chosen button turns dark (neutral, never green or red) with a tick; it can be changed until the other question is answered. Same on the iPhone app, web app, Qualtrics and the lab app SoundGuard Research (iPhone answer page; the Watch keeps its two pages)."
  },
  "study_cap": {
-  "complete_sessions": 60,
+  "complete_sessions": null,
+  "note": "No limit since Dec 1, 2026: as many complete tests as come in (it was 60). A number here closes the study after that many complete tests on every platform (web script CAP, iPhone app completeSessionsCap, Qualtrics quota).",
   "closed_message": "This study is now closed. Thank you for your interest."
  },
  "watch_models": {
