@@ -62,9 +62,6 @@
     theme: DEFAULT_THEME,
     size: null,
     soundOK: false,
-    // Preview alerts on the Alert size page: times opened, alerts shown, voice phrases played (study_info alert_preview)
-    preview: { opened: 0, views: 0, voice_plays: 0 },
-    previewAt: null,
   };
 
   // ------------------------------------------------------------------------------------------------ words
@@ -815,86 +812,11 @@
         button("−", () => setPct(state.fine * 100 - 1), "btn step"), slider,
         button("+", () => setPct(state.fine * 100 + 1), "btn step")),
       Object.assign(readout, { className: "fine-readout pin" }),
-      // Preview alerts (as SoundGuard Research: Alert screen > Preview alerts); this tap also wakes the sound
-      button(T("settings.preview"), () => { try { Voice.unlock(); } catch (e) { /* no Web Audio */ } stepPreview(); },
-             "btn preview-link"),
       h("p", { class: "muted", text: T("size.hint_screen") }),
       h("div", { class: "row" },
         button(T("nav.back"), () => { state.qIndex = visibleQuestions().length - 1; stepBackground(); }, "btn"),
         button(T("nav.next"), () => stepSound(), "btn primary"))));
     draw();
-  }
-
-  /**
-   * Preview alerts (web 1.8), as SoundGuard Research's AlertSizePreview: every format (Text, Pictogram, Voice, Text +
-   * voice, Pictogram + voice, in two rows), every direction (Toward, Away, Constant) and every alarm (‹ 1 of 5 ›), drawn
-   * exactly as in the test at the chosen watch size, fine-tune and appearance. A format with a voice plays the phrase
-   * when it, the alarm or the direction is chosen, and again with Play again. Back returns to Alert size. What was
-   * looked at is counted in study_info alert_preview (opened, views, voice_plays). No zoom (the app's pinch and
-   * double-tap): the page shows the alert at its real size only.
-   */
-  function stepPreview() {
-    state.preview.opened += 1;
-    const formats = SPEC.formats.map((f) => f.raw);
-    const dirs = [["moving_toward", "preview.toward"], ["moving_away", "preview.away"], ["constant_distance", "preview.same"]];
-    const pv = state.previewAt || (state.previewAt = { format: formats[0], index: 0, direction: "moving_toward" });
-    let ready = null;
-    const hasVoice = (raw) => !!(SPEC.formats.find((f) => f.raw === raw) || {}).voice;
-    const audio = () => {
-      if (!ready) ready = Voice.load(state.lang).catch(() => null);
-      return ready;
-    };
-    const speak = () => {
-      if (!hasVoice(pv.format)) { Voice.stop(); return; }
-      Voice.keepAlive();
-      const name = `${HAZARDS[pv.index]}_${pv.direction}`;
-      audio().then(() => {
-        if (!app.querySelector(".pv-page") || !hasVoice(pv.format)) return;
-        if (Voice.play(name, null)) state.preview.voice_plays += 1;
-      });
-    };
-    const host = h("div", { class: "pv-alert" });
-    const chipRow = (list) => h("div", { class: "pv-chips" }, list.map((raw) =>
-      h("button", { type: "button", class: "pv-chip", "data-format": raw, onclick: () => { pv.format = raw; render(true); } },
-        formatLabel(raw))));
-    const seg = h("div", { class: "pv-seg" }, dirs.map(([d, key]) =>
-      h("button", { type: "button", class: "pv-segbtn", "data-dir": d, onclick: () => { pv.direction = d; render(true); } }, T(key))));
-    const count = h("p", { class: "pv-count" });
-    const name = h("p", { class: "pv-name" });
-    const play = h("button", { type: "button", class: "pv-play", onclick: () => speak() },
-      svgIcon([["M14 38 L32 38 L52 20 L52 80 L32 62 L14 62 Z", "currentColor"],
-               ["M64 36 Q72 50 64 64", null, "currentColor"], ["M76 26 Q90 50 76 74", null, "currentColor"]], "currentColor", 26),
-      h("span", { text: T("preview.play") }));
-    const step = (by) => { pv.index = (pv.index + by + HAZARDS.length) % HAZARDS.length; render(true); };
-    const render = (chosen) => {
-      for (const b of app.querySelectorAll(".pv-chip")) b.classList.toggle("on", b.dataset.format === pv.format);
-      for (const b of app.querySelectorAll(".pv-segbtn")) b.classList.toggle("on", b.dataset.dir === pv.direction);
-      const hz = HAZARDS[pv.index];
-      AV.render(host, Object.assign({ format: pv.format, words: AV.words(T, HAZARDS, hz, pv.direction), model: state.model,
-        s: state.size.css_px_per_watch_point, theme: state.theme, clock: true, outline: true },
-        AV.images(CFG.assetBase, hz, pv.direction, state.theme)));
-      count.textContent = T("preview.count", pv.index + 1, HAZARDS.length);
-      name.textContent = hazardLabel(hz);
-      play.style.display = hasVoice(pv.format) ? "" : "none";
-      state.preview.views += 1;
-      if (chosen) speak();
-    };
-    const back = () => { Voice.stop(); stepAlertSize(); };
-    if (!state.size) computeSize();
-    showStudy(h("div", { class: "pv-page" },
-      h("div", { class: "pv-head" },
-        h("button", { type: "button", class: "pv-back", "aria-label": T("nav.back"), onclick: back }, "‹"),
-        h("p", { class: "pv-title", text: T("settings.preview") })),
-      h("div", { class: "pv-bar" }, chipRow(formats.slice(0, 3)), chipRow(formats.slice(3)), seg),
-      host,
-      h("div", { class: "pv-bar pv-bottom" },
-        h("div", { class: "pv-pager" },
-          h("button", { type: "button", class: "pv-arrow", "aria-label": T("preview.back"), onclick: () => step(-1) }, "‹"),
-          h("div", { class: "pv-mid" }, count, name),
-          h("button", { type: "button", class: "pv-arrow", "aria-label": T("study.next"), onclick: () => step(1) }, "›")),
-        play)));
-    audio();
-    render(hasVoice(pv.format));
   }
 
   // ------------------------------------------------------------------------------------------------ step 6: sound check
@@ -1197,7 +1119,6 @@
         pacing: "countdown_auto_next_skips",
         countdown_s: COUNTDOWN_S,
         alert_size: state.size,
-        alert_preview: Object.assign({}, state.preview),
         watch_model: state.model.raw,
         watch_model_choice: state.watchChoice,
         fine_tune: state.fine,
@@ -2046,8 +1967,6 @@
     state.model = SHOWN_MODEL;
     state.watchChoice = "none";
     state.size = null;
-    state.preview = { opened: 0, views: 0, voice_plays: 0 };
-    state.previewAt = null;
     state.theme = DEFAULT_THEME;
     applyTheme();
     stepLanguage();
