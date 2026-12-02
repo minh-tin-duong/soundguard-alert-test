@@ -371,6 +371,38 @@
   };
 
   /** The test in progress in this browser (its ID), so a page reload goes back to it, paused (Study.restore). */
+  /**
+   * web 1.11 (Jake: a reload before the test went back to the first page): the page the participant is on before the
+   * test (language, consent, the background questions, Alert size, Preview alerts, sound check, How it works) and
+   * the answers so far, kept in this browser so a reload (F5, or the phone reloading the page) comes back to that
+   * page. Cleared when the test starts (the test itself has Active / Study.restore), at the start page and the end.
+   */
+  const Setup = {
+    KEY: "alertTest.setup.v1",
+    MAX_AGE_MS: 24 * 3600 * 1000,
+    current: null,
+    save(step) {
+      this.current = step;
+      try {
+        localStorage.setItem(this.KEY, JSON.stringify({ step, t: Date.now(), lang: state.lang, theme: state.theme,
+          background: state.background, qIndex: state.qIndex, watchChoice: state.watchChoice,
+          model: state.model && state.model.raw, fine: state.fine, preview: state.preview, previewAt: state.previewAt }));
+      } catch (e) { /* private mode: no reload return */ }
+    },
+    get() {
+      try {
+        const r = JSON.parse(localStorage.getItem(this.KEY) || "null");
+        return r && r.step && Date.now() - (r.t || 0) < this.MAX_AGE_MS ? r : null;
+      } catch (e) { return null; }
+    },
+    clear() { this.current = null; try { localStorage.removeItem(this.KEY); } catch (e) { /* ignore */ } },
+  };
+  // the answer chosen on the page being left is kept too (a reload or the phone hiding the page)
+  const saveSetupNow = () => { if (Setup.current) Setup.save(Setup.current); };
+  window.addEventListener("pagehide", saveSetupNow);
+  window.addEventListener("beforeunload", saveSetupNow);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSetupNow(); });
+
   const Active = {
     KEY: "alertTest.active.v1",
     get() { try { const s = storage(); return s ? s.getItem(this.KEY) : null; } catch (e) { return null; } },
@@ -564,6 +596,7 @@
 
   /** Step 1: the test's name in the four languages and Start (no language or appearance choice here). */
   function stepOpen() {
+    Setup.clear();
     state.theme = DEFAULT_THEME;
     applyTheme();
     const names = SPEC.languages.map((l) => SPEC.names.test_name[l]);
@@ -620,6 +653,7 @@
     const lang = chosen || initialLang();
     state.lang = lang;
     document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+    Setup.save("language");
     const langButtons = SPEC.languages.map((l) => h("button", {
       type: "button", class: `btn choice big${lang === l ? " chosen" : ""}`, "aria-pressed": lang === l ? "true" : "false",
       onclick: () => {
@@ -666,6 +700,7 @@
   }
 
   function stepConsent() {
+    Setup.save("consent");
     const c = SPEC.consent[state.lang] || SPEC.consent.en;
     // each language's own fill-ins for this platform ({MINUTES}, {DEVICE}, {EMAIL_NOTE}, {REMOVE_AFTER})
     const fill = (c.platform_fill || SPEC.consent.en.platform_fill).web_app;
@@ -680,6 +715,7 @@
   }
 
   function stepEnd(message) {
+    Setup.clear();
     state.background = {};
     show(h("main", { class: "card center" }, h("h1", { text: T("test.name") }),
       h("p", { class: "lead", text: message })));
@@ -695,6 +731,7 @@
   }
 
   function stepBackground() {
+    Setup.save("background");
     const qs = visibleQuestions();
     const q = qs[state.qIndex];
     const chosen = state.background[q.id];
@@ -773,6 +810,7 @@
    * models), the sample alert at the chosen watch's size, and Fine-tune size (75% to 125%) with its hint.
    */
   function stepAlertSize() {
+    Setup.save("alert_size");
     const lo = Math.round(FINE.min * 100);
     const hi = Math.round(FINE.max * 100);
     const mt = WM.menu_texts || {};
@@ -834,6 +872,7 @@
    * double-tap): the page shows the alert at its real size only.
    */
   function stepPreview() {
+    Setup.save("preview");
     state.preview.opened += 1;
     const formats = SPEC.formats.map((f) => f.raw);
     const dirs = [["moving_toward", "preview.toward"], ["moving_away", "preview.away"], ["constant_distance", "preview.same"]];
@@ -873,12 +912,25 @@
       AV.render(host, Object.assign({ format: pv.format, words: AV.words(T, HAZARDS, hz, pv.direction), model: state.model,
         s: state.size.css_px_per_watch_point, theme: state.theme, clock: true, outline: true },
         AV.images(CFG.assetBase, hz, pv.direction, state.theme)));
+      fitPreview();
       count.textContent = T("preview.count", pv.index + 1, HAZARDS.length);
       name.textContent = hazardLabel(hz);
       play.style.display = hasVoice(pv.format) ? "" : "none";
       state.preview.views += 1;
       if (chosen) speak();
     };
+    // web 1.11: the watch is drawn at the chosen watch's size; when the space between the bars is smaller (a short
+    // phone screen, the browser's bars), it is drawn smaller so the whole screen shows (as the iPhone app, build 17)
+    const fitPreview = () => {
+      const f = host.firstElementChild;
+      if (!f) return;
+      f.style.transform = "";
+      const fw = f.offsetWidth, fh = f.offsetHeight, hw = host.clientWidth, hh = host.clientHeight;
+      if (!fw || !fh || !hw || !hh) return;
+      const k = Math.min(1, (hw - 4) / fw, (hh - 4) / fh);
+      if (k < 1) { f.style.transformOrigin = "center center"; f.style.transform = `scale(${k.toFixed(4)})`; }
+    };
+    if (window.ResizeObserver) new ResizeObserver(() => fitPreview()).observe(host);
     const back = () => { Voice.stop(); stepAlertSize(); };
     const forward = () => { Voice.stop(); stepSound(); };
     if (!state.size) computeSize();
@@ -905,6 +957,7 @@
    * again; Next only after the right one.
    */
   function stepSound() {
+    Setup.save("sound");
     const sc = SPEC.sound_check;
     const target = `${sc.phrase_hazard}_${sc.phrase_direction}`;
     const choices = SCHED.shuffled(sc.choices, cryptoRng());
@@ -992,6 +1045,7 @@
 
   /** How it works, its own step before the test (as the iPhone app), then Start the test. */
   function stepHowItWorks() {
+    Setup.save("how");
     const msg = h("p", { class: "msg" });
     const steps = [T("test.how_1"), T("study.how_2", COUNTDOWN_S), T("test.how_3"), T("study.how_4"),
                    T("study.how_5", PRACTICE_TOTAL), T("test.how_headphones")];
@@ -1118,6 +1172,7 @@
       this.sendInfo();
       this.saveLocal();
       Active.set(this.participant);
+      Setup.clear();
       keepScreenOn();
       window.addEventListener("beforeunload", beforeUnload);
       this.enterIntro(this.schedule[0]);
@@ -2066,6 +2121,26 @@
     Study.restore(activeTest);
   } else {
     Active.clear();
-    stepOpen();
+    const su = Setup.get();
+    if (su) restoreSetup(su); else stepOpen();
+  }
+
+  /** web 1.11: back to the page before the test where the participant was when the page reloaded (Setup). */
+  function restoreSetup(su) {
+    state.lang = SPEC.languages.includes(su.lang) ? su.lang : "en";
+    document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : state.lang;
+    state.theme = su.theme === "dark" ? "dark" : DEFAULT_THEME;
+    state.background = su.background || {};
+    state.qIndex = su.qIndex || 0;
+    state.watchChoice = su.watchChoice || "none";
+    state.model = WM.list.find((m) => m.raw === su.model) || SHOWN_MODEL;
+    state.fine = typeof su.fine === "number" ? su.fine : FINE.default;
+    state.size = null;
+    if (su.preview) state.preview = su.preview;
+    state.previewAt = su.previewAt || null;
+    applyTheme();
+    const steps = { language: () => stepLanguage(state.lang), consent: stepConsent, background: stepBackground,
+      alert_size: stepAlertSize, preview: stepPreview, sound: stepSound, how: stepHowItWorks };
+    try { (steps[su.step] || stepOpen)(); } catch (e) { stepOpen(); }
   }
 })();
