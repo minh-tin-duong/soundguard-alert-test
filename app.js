@@ -367,6 +367,14 @@
     },
   };
 
+  /** The test in progress in this browser (its ID), so a page reload goes back to it, paused (Study.restore). */
+  const Active = {
+    KEY: "alertTest.active.v1",
+    get() { try { const s = storage(); return s ? s.getItem(this.KEY) : null; } catch (e) { return null; } },
+    set(id) { try { const s = storage(); if (s) s.setItem(this.KEY, id); } catch (e) { /* blocked: no restore */ } },
+    clear() { try { const s = storage(); if (s) s.removeItem(this.KEY); } catch (e) { /* */ } },
+  };
+
   /** Leaving the page for a link (the email app) and saving a file; replaceable in tools/run_through.js. */
   const Links = {
     open(url) { window.location.href = url; },
@@ -441,10 +449,14 @@
       this.unlock();                       // synchronous, so still inside the tap
       this.stale = false;
       try { if (old && old.close) old.close().catch(() => {}); } catch (e) { /* already closed */ }
-      const fresh = {};
-      await Promise.all(Object.keys(this.raw).map((name) =>
-        this.decode(this.raw[name].slice(0)).then((buf) => { fresh[name] = buf; })));
-      this.buffers = fresh;
+      if (!Object.keys(this.raw).length) {
+        await this.load(this.lang);          // after a page reload: nothing kept, so download them again
+      } else {
+        const fresh = {};
+        await Promise.all(Object.keys(this.raw).map((name) =>
+          this.decode(this.raw[name].slice(0)).then((buf) => { fresh[name] = buf; })));
+        this.buffers = fresh;
+      }
       if (this.ctx.state !== "running") {
         await Promise.race([this.ctx.resume(), new Promise((r) => setTimeout(r, 2000))]);
       }
@@ -936,6 +948,7 @@
     rows: [],
     pauseRequested: false,
     waking: false,
+    restored: false,
     timer: null,
     fallbackTimer: null,
     alertToken: 0,
@@ -989,10 +1002,47 @@
       if (CFG.endpoint && !reached) Outbox.push({ action: "start", participant: this.participant, info: this.info });
       this.sendInfo();
       this.saveLocal();
+      Active.set(this.participant);
       keepScreenOn();
       window.addEventListener("beforeunload", beforeUnload);
       this.enterIntro(this.schedule[0]);
       return true;
+    },
+
+    /**
+     * The page was reloaded (or closed and opened again) during the test: the same test comes back on the Paused
+     * screen, with its ID, language, appearance, alert size and the answers so far. An alert that was on the screen,
+     * not yet answered, comes again after Resume (as when the page leaves the screen).
+     */
+    restore(rec) {
+      const info = rec.info;
+      state.lang = rec.lang;
+      document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : state.lang;
+      state.theme = rec.theme || DEFAULT_THEME;
+      applyTheme();
+      state.model = WM.list.find((m) => m.raw === info.watch_model) || SHOWN_MODEL;
+      state.watchChoice = info.watch_model_choice || "none";
+      state.fine = info.fine_tune || FINE.default;
+      state.size = info.alert_size || null;
+      if (!state.size) computeSize();
+      state.background = Object.assign({}, info.background || {});
+      this.participant = rec.participant;
+      this.schedule = SCHED.forParticipant(this.participant, SPEC.schedule.gap_s).trials;
+      this.rows = (rec.rows || []).slice();
+      this.position = this.rows.length;
+      this.events = (info.events || []).slice();
+      this.info = Object.assign({}, info, { status: "started" });
+      this.pauseRequested = false;
+      this.restored = true;
+      if (this.position >= this.schedule.length) return this.finish("complete");
+      this.trial = this.schedule[this.position];
+      Voice.lang = state.lang;
+      Voice.stale = true;
+      this.logEvent("page_reloaded", "web");
+      this.sendInfo();
+      window.addEventListener("beforeunload", beforeUnload);
+      preloadImages().catch(() => {});
+      this.enterPaused();
     },
 
     baseInfo() {
@@ -1373,6 +1423,7 @@
 
     enterPaused() {
       this.phase = "paused";
+      this.saveLocal();
       showStudy(
         h("div", { class: "study-center" }, pauseIcon(), h("p", { class: "paused-word", text: T("study.paused") })),
         h("div", { class: "study-bottom" }, this.controls(T("study.resume"), (e) => this.resume(e))));
@@ -1398,20 +1449,29 @@
     async resume(e) {
       if (this.phase !== "paused" || this.waking) return;
       keepScreenOn();
-      await this.wakeAudio(e && e.currentTarget);
+      const reloaded = this.restored;
+      if (reloaded) enterFullscreen();
+      await this.wakeAudio(e && e.currentTarget, reloaded ? 20000 : 3000);
       if (this.phase !== "paused") return;          // stopped meanwhile
       this.logEvent("resume", "web");
+      this.restored = false;
+      const next = this.schedule[this.position];
+      const prev = this.schedule[this.position - 1];
+      if (reloaded && next && (!prev || this.segment(next) !== this.segment(prev))) {
+        this.enterIntro(next);                       // reloaded on a part's intro or a break: show it again
+        return;
+      }
       this.phase = "between";
       this.waitForNextAlert();
     },
 
     /** A new audio context inside the tap (Voice.renew); the button waits, at most 3 s, while the voices decode. */
-    async wakeAudio(btn) {
+    async wakeAudio(btn, ms) {
       this.waking = true;
       if (btn) btn.disabled = true;
       let ok = false;
       try {
-        ok = await Promise.race([Voice.renew(), new Promise((r) => setTimeout(() => r(false), 3000))]);
+        ok = await Promise.race([Voice.renew(), new Promise((r) => setTimeout(() => r(false), ms || 3000))]);
       } catch (err) {
         ok = false;
       }
@@ -1455,6 +1515,7 @@
       Outbox.push({ action: "finish", participant: this.participant, status, info: Object.assign({}, this.info,
         { events: this.events, n_trials: this.rows.length, audio: Voice.info() }) });
       this.saveLocal();
+      Active.clear();
       window.removeEventListener("beforeunload", beforeUnload);
       if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
       try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) { /* */ }
@@ -1872,9 +1933,15 @@
 
   Outbox.load();
   Outbox.flush();         // anything left from an earlier visit
-  window.__alertTest = { state, T, Study, Outbox, Voice, Sessions, Links, resultsFile, sessionFolder, base64, steps: { stepOpen, stepLanguage,
+  window.__alertTest = { state, T, Study, Outbox, Voice, Sessions, Active, Links, resultsFile, sessionFolder, base64, steps: { stepOpen, stepLanguage,
     stepConsent, stepBackground, stepAlertSize, stepSound, stepHowItWorks, stepFinished, stepClosed,
     stepYourTests } };
   applyTheme();
-  stepOpen();
+  const activeTest = Active.get() && Sessions.get(Active.get());
+  if (activeTest && activeTest.info && activeTest.status === "started" && (activeTest.rows || []).length < activeTest.alerts_total) {
+    Study.restore(activeTest);
+  } else {
+    Active.clear();
+    stepOpen();
+  }
 })();
