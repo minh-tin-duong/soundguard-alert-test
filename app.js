@@ -387,8 +387,12 @@
   const Voice = {
     ctx: null,
     buffers: {},
+    /** The phrases as downloaded (not decoded), so a new audio context can decode them again without the network. */
+    raw: {},
     lang: null,
     source: null,
+    /** The page left the screen since the audio context was made: iPhones can leave it interrupted or silent. */
+    stale: false,
     unlock() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) throw new Error("no Web Audio");
@@ -408,6 +412,7 @@
     async load(lang) {
       if (this.lang === lang && Object.keys(this.buffers).length === 15) return;
       this.buffers = {};
+      this.raw = {};
       this.lang = lang;
       const jobs = [];
       for (const hz of HAZARDS) {
@@ -415,11 +420,35 @@
           const name = `${hz}_${d}`;
           jobs.push(fetch(`${CFG.voiceBase}${lang}/${name}.m4a`)
             .then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.arrayBuffer(); })
-            .then((ab) => new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)))
+            .then((ab) => { this.raw[name] = ab.slice(0); return this.decode(ab); })
             .then((buf) => { this.buffers[name] = buf; }));
         }
       }
       await Promise.all(jobs);
+    },
+    decode(ab) {
+      return new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej));
+    },
+    /**
+     * Resume (and Begin after the page left the screen): a new audio context, made and unlocked inside the tap, with
+     * the phrases decoded again. On iPhones (Safari and Chrome alike) the old context can stay interrupted or play
+     * nothing after a pause or after another app was opened, and resume() alone does not bring the sound back.
+     */
+    async renew() {
+      this.stop();
+      const old = this.ctx;
+      this.ctx = null;
+      this.unlock();                       // synchronous, so still inside the tap
+      this.stale = false;
+      try { if (old && old.close) old.close().catch(() => {}); } catch (e) { /* already closed */ }
+      const fresh = {};
+      await Promise.all(Object.keys(this.raw).map((name) =>
+        this.decode(this.raw[name].slice(0)).then((buf) => { fresh[name] = buf; })));
+      this.buffers = fresh;
+      if (this.ctx.state !== "running") {
+        await Promise.race([this.ctx.resume(), new Promise((r) => setTimeout(r, 2000))]);
+      }
+      return this.ctx.state === "running";
     },
     /** The page clock (performance.now) at which a sample scheduled at context time t is heard. */
     heardAt(t) {
@@ -906,6 +935,7 @@
     events: [],
     rows: [],
     pauseRequested: false,
+    waking: false,
     timer: null,
     fallbackTimer: null,
     alertToken: 0,
@@ -1077,7 +1107,11 @@
           h("p", { class: "intro-title", text: this.introTitle(t) }),
           h("p", { class: "intro-note", text: this.introNote(t) })),
         h("div", { class: "study-bottom" },
-          button(T("study.begin"), () => { Voice.keepAlive(); this.enterReady(); }, "sbtn green begin"),
+          button(T("study.begin"), async (e) => {
+            if (this.phase !== "intro" || this.waking) return;
+            if (Voice.stale) await this.wakeAudio(e.currentTarget); else Voice.keepAlive();
+            if (this.phase === "intro") this.enterReady();
+          }, "sbtn green begin"),
           this.controls(null)));
     },
 
@@ -1341,7 +1375,7 @@
       this.phase = "paused";
       showStudy(
         h("div", { class: "study-center" }, pauseIcon(), h("p", { class: "paused-word", text: T("study.paused") })),
-        h("div", { class: "study-bottom" }, this.controls(T("study.resume"), () => this.resume())));
+        h("div", { class: "study-bottom" }, this.controls(T("study.resume"), (e) => this.resume(e))));
     },
 
     /** The page left the screen (another tab or app, the screen locked): as PhoneStudy.appLeftScreen. */
@@ -1361,13 +1395,30 @@
       }
     },
 
-    resume() {
-      if (this.phase !== "paused") return;
-      Voice.keepAlive();
+    async resume(e) {
+      if (this.phase !== "paused" || this.waking) return;
       keepScreenOn();
+      await this.wakeAudio(e && e.currentTarget);
+      if (this.phase !== "paused") return;          // stopped meanwhile
       this.logEvent("resume", "web");
       this.phase = "between";
       this.waitForNextAlert();
+    },
+
+    /** A new audio context inside the tap (Voice.renew); the button waits, at most 3 s, while the voices decode. */
+    async wakeAudio(btn) {
+      this.waking = true;
+      if (btn) btn.disabled = true;
+      let ok = false;
+      try {
+        ok = await Promise.race([Voice.renew(), new Promise((r) => setTimeout(() => r(false), 3000))]);
+      } catch (err) {
+        ok = false;
+      }
+      if (!ok) this.logEvent("audio_not_running", "web");
+      if (btn) btn.disabled = false;
+      this.waking = false;
+      return ok;
     },
 
     controls(first, action) {
@@ -1417,10 +1468,10 @@
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") Study.leftScreen();
+    if (document.visibilityState === "hidden") { Voice.stale = true; Study.leftScreen(); }
     else if (Study.phase !== "off" && Study.phase !== "finished") keepScreenOn();
   });
-  window.addEventListener("pagehide", () => Study.leftScreen());
+  window.addEventListener("pagehide", () => { Voice.stale = true; Study.leftScreen(); });
 
   // ------------------------------------------------------------------------------------------------ icons
 
