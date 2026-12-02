@@ -579,8 +579,8 @@ window.ALERT_TEST_TEXTS = {
    "es": "%d de %d"
   },
   "preview.back": {
-   "en": "Back",
-   "vi": "Quay lại",
+   "en": "Previous",
+   "vi": "Trước",
    "zh": "上一个",
    "es": "Anterior"
   },
