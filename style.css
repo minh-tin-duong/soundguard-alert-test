@@ -46,6 +46,18 @@ html.ios { --ios-bar: 60px; }
         padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--ios-bar)); }
 .card { max-width: 600px; margin: 0 auto; background: var(--card); border-radius: 16px; padding: 20px 18px;
         font-size: 17px; line-height: 1.45; }
+/* A page with Back / Next (app.js pinBottom): the page fills the screen without scrolling; the card's content scrolls
+   inside it and the buttons (and on Alert size the preview and Fine-tune size) stay at the bottom, in view. */
+.page:has(> .card.split) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.card.split { flex: 0 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+.card-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+               margin: -4px -6px 0; padding: 4px 6px 0; }
+.card-pinned { flex: 0 1 auto; min-height: 0; max-height: 80%; display: flex; flex-direction: column;
+               border-top: 1px solid var(--line); margin: 8px -18px 0; padding: 4px 18px 0; }
+.pin-group { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.card-pinned > .row { flex: 0 0 auto; }
+.card-pinned > .row:last-child { margin-top: 12px; }
+.card-pinned .preview-host { margin-top: 8px; }
 .card.wide { max-width: 760px; }
 .card.center { text-align: center; }
 .card h1 { font-size: 26px; line-height: 1.2; margin: 6px 0 12px; }

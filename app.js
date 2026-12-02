@@ -132,7 +132,33 @@
     app.className = "page";
     app.textContent = "";
     nodes.forEach((n) => n && app.appendChild(n));
+    const card = app.querySelector(":scope > main.card");
+    if (card) pinBottom(card);
     window.scrollTo(0, 0);
+  }
+
+  /**
+   * As the iPhone app: the page's last button row (Back / Next), and the parts marked "pin" (the Alert size
+   * preview and Fine-tune size), stay at the bottom of the screen, always in view above the browser's own bottom bar;
+   * only the rest of the card scrolls (style.css .card.split). The same elements are moved, so their handlers stay.
+   */
+  function pinBottom(card) {
+    const kids = Array.from(card.children);
+    const last = kids[kids.length - 1];
+    const pinned = kids.filter((k) => k.classList.contains("pin") || (k === last && k.classList.contains("row")));
+    if (!pinned.length) return;
+    const scroll = h("div", { class: "card-scroll" });
+    const bottom = h("div", { class: "card-pinned" });
+    // the "pin" parts can shrink and scroll on a short screen; the button row itself is always shown whole
+    const group = h("div", { class: "pin-group" });
+    kids.forEach((k) => {
+      if (!pinned.includes(k)) scroll.appendChild(k);
+      else if (k.classList.contains("pin")) group.appendChild(k);
+      else bottom.appendChild(k);
+    });
+    if (group.children.length) bottom.prepend(group);
+    card.append(scroll, bottom);
+    card.classList.add("split");
   }
 
   function showStudy(...nodes) {
@@ -645,12 +671,13 @@
       h("h1", { text: T("size.title") }),
       h("label", { class: "menu-label", for: "watch-menu", text: SHARED["size.menu_label"] ? T("size.menu_label") : P(mt.label) }),
       menu, noneNote,
-      host,
-      h("h2", { text: T("study.size_adjust") }),
-      h("div", { class: "slider-row" },
+      // the preview and Fine-tune size stay in view above Back and Next (pinBottom), as in the iPhone app
+      Object.assign(host, { className: "preview-host pin" }),
+      h("h2", { class: "pin", text: T("study.size_adjust") }),
+      h("div", { class: "slider-row pin" },
         button("−", () => setPct(state.fine * 100 - 1), "btn step"), slider,
         button("+", () => setPct(state.fine * 100 + 1), "btn step")),
-      readout,
+      Object.assign(readout, { className: "fine-readout pin" }),
       h("p", { class: "muted", text: T("size.hint_screen") }),
       h("div", { class: "row" },
         button(T("nav.back"), () => { state.qIndex = visibleQuestions().length - 1; stepBackground(); }, "btn"),
@@ -1694,8 +1721,7 @@
     Outbox.listeners = [];
     show(h("main", { class: "card center thanks" },
       checkIcon(),
-      h("h1", { text: T("finish.emailed_page") }),
-      button(T("home.your_tests"), () => stepYourTests(from, []), "btn")));
+      h("h1", { text: T("finish.emailed_page") })));     // submitted: nothing left to do (no Your tests here)
   }
 
   /** Take the test again: from the Language and appearance step, with a new ID and order at Start. */
