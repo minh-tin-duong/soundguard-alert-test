@@ -1,8 +1,12 @@
 /*
  * The Alert Recognition Test's schedule, an exact port of SoundGuard's own code:
  *   03_SoundGuard_Research/Shared/StudyShared.swift
- *     SeededGenerator (SplitMix64), StudySchedule.make(seed:rotation:order:gap:), StudyID.seed(for:) (FNV-1a 64),
+ *     SeededGenerator (SplitMix64), StudySchedule.make(seed:rotation:gap:), StudyID.seed(for:) (FNV-1a 64),
  *     StudyID.make (the anonymous ID)
+ * The design since Dec 2, 2026: 5 practice alerts, one of each format in a fixed order (text, pictogram, voice,
+ * text + voice, pictogram + voice), then 50 test alerts, 10 per format, all mixed in random order, with a short break
+ * before test alerts 11, 21, 31 and 41. No order of formats is dealt (until Dec 1: five blocks in one of 10 Williams
+ * orders; see 06_SoundGuard_Alert_Test/_versions/before_random_design_20261202).
  * and the Swift standard library's random algorithms that make() uses:
  *   Array.shuffled(using:)      Fisher-Yates from the front, each swap index from Int.random(in: 0..<amount)
  *   randomElement(using:)       Int.random(in: 0..<count)
@@ -95,8 +99,14 @@
     shout: "VERBAL_WARNING_SHOUT_ALARM",
   };
   const PRACTICE_GAP = [3, 6];
-  const PRACTICE_PER_BLOCK = 2;
-  const TESTS_PER_BLOCK = 10;
+  /** StudyFormat.practiceOrder: one practice alert of each format, in this order, named on screen. */
+  const PRACTICE_ORDER = ["text", "pictogram", "voice", "text_voice", "pictogram_voice"];
+  /** StudyFormat.allCases: the order in which each format's 10 test alerts are made. */
+  const FORMATS = ["text", "pictogram", "voice", "text_voice", "pictogram_voice"];
+  const TESTS_PER_FORMAT = 10;
+  const REST_EVERY = 10;
+  const PRACTICE_TOTAL = PRACTICE_ORDER.length;               // 5
+  const TESTS_TOTAL = FORMATS.length * TESTS_PER_FORMAT;      // 50
 
   function round1(x) {
     // Swift (x * 10).rounded() / 10: to nearest, ties away from zero (x is always positive here)
@@ -107,39 +117,55 @@
   }
 
   /**
-   * StudySchedule.make(seed:rotation:order:gap:). order: the formats of the five parts (any strings: the random
-   * numbers depend only on how many there are). Returns the trials in order of presentation.
+   * StudySchedule.make(seed:rotation:gap:) (since Dec 2, 2026). Returns the 55 trials in order of presentation:
+   * 5 practice alerts (block 0, index 1-5), one of each format in PRACTICE_ORDER, then 50 test alerts (index 1-50),
+   * 10 per format, in random order, never the same hazard twice in a row; block 1-5 = test alerts 1-10, 11-20, ...
+   * Draws, in this order: the practice hazards shuffled; per practice alert a direction, then a gap; per format (in
+   * FORMATS order) the hazards shuffled; the 50 drawn one at a time (restart on a dead end, up to 200 tries); then
+   * one gap per test alert.
    */
-  function make(seed, rotation, order, gap) {
+  function make(seed, rotation, gap) {
     const rng = new SeededGenerator(seed);
     const trials = [];
-    order.forEach((format, b) => {
-      const block = b + 1;
-      shuffled(HAZARDS, rng).forEach((hazard, i) => {
-        const direction = randomElement(DIRECTIONS, rng) || "moving_toward";
-        const gapS = round1(rng.doubleClosed(PRACTICE_GAP[0], PRACTICE_GAP[1]));
-        if (i >= PRACTICE_PER_BLOCK) return;
-        trials.push({ block, format, practice: true, index: i + 1, hazard, direction, gapS });
-      });
+    const practiceHazards = shuffled(HAZARDS, rng);
+    PRACTICE_ORDER.forEach((format, i) => {
+      const hazard = practiceHazards[i];
+      const direction = randomElement(DIRECTIONS, rng) || "moving_toward";
+      const gapS = round1(rng.doubleClosed(PRACTICE_GAP[0], PRACTICE_GAP[1]));
+      trials.push({ block: 0, format, practice: true, index: i + 1, hazard, direction, gapS });
+    });
+    // each format's 10: every hazard twice with two different directions (directions 4, 3, 3; the one shown 4 times
+    // rotates over the formats)
+    const types = [];
+    FORMATS.forEach((format, b) => {
       const extra = DIRECTIONS[(b + rotation) % 3];
       const others = DIRECTIONS.filter((d) => d !== extra);
       const leftOut = [extra, others[0], others[0], others[1], others[1]];
-      const types = [];
       shuffled(HAZARDS, rng).forEach((hazard, k) => {
         const skip = leftOut[k];
-        for (const d of DIRECTIONS) if (d !== skip) types.push([hazard, d]);
+        for (const d of DIRECTIONS) if (d !== skip) types.push([format, hazard, d]);
       });
-      const sameInARow = (o) => o.some((t, i) => i > 0 && o[i - 1][0] === t[0]);
-      let order10 = shuffled(types, rng);
-      let tries = 0;
-      while (tries < 500 && sameInARow(order10)) {
-        order10 = shuffled(types, rng);
-        tries += 1;
+    });
+    // the 50 in random order: each next alert drawn from those left whose hazard differs from the one before
+    let order50 = [];
+    for (let attempt = 0; attempt < 200; attempt++) {
+      order50 = [];
+      const left = types.slice();
+      while (left.length > 0) {
+        const allowed = [];
+        left.forEach((t, i) => {
+          if (order50.length === 0 || t[1] !== order50[order50.length - 1][1]) allowed.push(i);
+        });
+        if (allowed.length === 0) break;
+        const pick = allowed[rng.intBelow(allowed.length)];
+        order50.push(left.splice(pick, 1)[0]);
       }
-      order10.forEach((t, i) => {
-        trials.push({ block, format, practice: false, index: i + 1, hazard: t[0], direction: t[1],
-                      gapS: round1(rng.doubleClosed(gap[0], gap[1])) });
-      });
+      if (order50.length === types.length) break;
+    }
+    if (order50.length !== types.length) order50 = shuffled(types, rng);
+    order50.forEach((t, i) => {
+      trials.push({ block: Math.floor(i / REST_EVERY) + 1, format: t[0], practice: false, index: i + 1,
+                    hazard: t[1], direction: t[2], gapS: round1(rng.doubleClosed(gap[0], gap[1])) });
     });
     trials.forEach((t) => { t.alarmClass = ALARM_CLASS[t.hazard]; });
     return trials;
@@ -183,16 +209,17 @@
     return `${stamp}-${tail}`;
   }
 
-  /** The 60 alerts of an ID in a given order of the five formats (the app's call in PhoneStudy.begin). */
-  function forParticipant(id, order, gap) {
+  /** The 55 alerts of an ID (the app's call in PhoneStudy.begin: make(seed:rotation: Int(seed % 3), gap:)). */
+  function forParticipant(id, gap) {
     const seed = seedFor(id);
     const rotation = rotationFor(seed);
-    return { seed, rotation, trials: make(seed, rotation, order, gap || [15, 45]) };
+    return { seed, rotation, trials: make(seed, rotation, gap || [15, 45]) };
   }
 
   const api = {
     SeededGenerator, shuffled, randomElement, make, seedFor, rotationFor, makeID, forParticipant, round1,
-    HAZARDS, DIRECTIONS, ALARM_CLASS, PRACTICE_PER_BLOCK, TESTS_PER_BLOCK,
+    HAZARDS, DIRECTIONS, ALARM_CLASS, PRACTICE_ORDER, FORMATS, TESTS_PER_FORMAT, REST_EVERY, PRACTICE_TOTAL,
+    TESTS_TOTAL,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AlertSchedule = api;

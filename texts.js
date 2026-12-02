@@ -230,12 +230,6 @@ window.ALERT_TEST_TEXTS = {
    "zh": "开始研究",
    "es": "Iniciar estudio"
   },
-  "study.block": {
-   "en": "Part %d of %d",
-   "vi": "Phần %d/%d",
-   "zh": "第 %d 部分（共 %d 部分）",
-   "es": "Parte %d de %d"
-  },
   "study.practice": {
    "en": "Practice",
    "vi": "Luyện tập",
@@ -247,6 +241,36 @@ window.ALERT_TEST_TEXTS = {
    "vi": "Kiểm tra chính thức",
    "zh": "正式测试",
    "es": "Prueba principal"
+  },
+  "study.order_explain": {
+   "en": "Each participant starts with %1$d practice alerts, one of each type, in this order: %2$@. Then come %3$d test alerts, %4$d of each type, mixed in a new random order for every participant. Each type has every hazard twice, and the same hazard never comes twice in a row. A short break comes after every %5$d test alerts.",
+   "vi": "Mỗi người tham gia bắt đầu với %1$d cảnh báo luyện tập, mỗi loại một cảnh báo, theo thứ tự: %2$@. Sau đó là %3$d cảnh báo kiểm tra, mỗi loại %4$d cảnh báo, xen kẽ theo một thứ tự ngẫu nhiên khác nhau cho mỗi người. Mỗi loại có mỗi mối nguy hai lần, và cùng một mối nguy không bao giờ xuất hiện hai lần liền nhau. Sau mỗi %5$d cảnh báo kiểm tra có một lần nghỉ ngắn.",
+   "zh": "每位参与者先进行 %1$d 次练习，每种警报一次，顺序为：%2$@。之后是 %3$d 个测试警报，每种 %4$d 个，按每位参与者各不相同的随机顺序混合出现。每种警报中每种危险各出现两次，同一种危险不会连续出现。每 %5$d 个测试警报后有一次短暂休息。",
+   "es": "Cada participante empieza con %1$d alertas de práctica, una de cada tipo, en este orden: %2$@. Luego vienen %3$d alertas de prueba, %4$d de cada tipo, mezcladas en un orden aleatorio distinto para cada participante. Cada tipo tiene cada peligro dos veces, y el mismo peligro nunca aparece dos veces seguidas. Después de cada %5$d alertas de prueba hay una pausa breve."
+  },
+  "study.remaining": {
+   "en": "%d alerts left. Tap Begin when you are ready.",
+   "vi": "Còn %d cảnh báo. Nhấn Bắt đầu khi bạn sẵn sàng.",
+   "zh": "还剩 %d 个警报。准备好后请点按“开始”。",
+   "es": "Quedan %d alertas. Toque Comenzar cuando quiera continuar."
+  },
+  "study.rest": {
+   "en": "Short break",
+   "vi": "Nghỉ ngắn",
+   "zh": "短暂休息",
+   "es": "Pausa breve"
+  },
+  "study.main_note": {
+   "en": "%d alerts. The alert types come in random order.",
+   "vi": "%d cảnh báo. Các loại cảnh báo xuất hiện theo thứ tự ngẫu nhiên.",
+   "zh": "%d 个警报，警报类型按随机顺序出现。",
+   "es": "%d alertas. Los tipos de alerta aparecen en orden aleatorio."
+  },
+  "study.practice_note": {
+   "en": "%d alerts, one of each type",
+   "vi": "%d cảnh báo, mỗi loại một cảnh báo",
+   "zh": "%d 个警报，每种一个",
+   "es": "%d alertas, una de cada tipo"
   },
   "study.begin": {
    "en": "Begin",
@@ -301,12 +325,6 @@ window.ALERT_TEST_TEXTS = {
    "vi": "%d cảnh báo kiểm tra",
    "zh": "%d 个测试警报",
    "es": "%d alertas de prueba"
-  },
-  "study.order": {
-   "en": "Order %d",
-   "vi": "Thứ tự %d",
-   "zh": "顺序 %d",
-   "es": "Orden %d"
   },
   "study.answers_on_phone": {
    "en": "Answers on iPhone",
@@ -411,16 +429,16 @@ window.ALERT_TEST_TEXTS = {
    "es": "Prepárese"
   },
   "study.progress_test": {
-   "en": "Alert %d of %d · Part %d of %d",
-   "vi": "Cảnh báo %d/%d · Phần %d/%d",
-   "zh": "第 %d/%d 个警报 · 第 %d/%d 部分",
-   "es": "Alerta %d de %d · Parte %d de %d"
+   "en": "Alert %d of %d",
+   "vi": "Cảnh báo %d/%d",
+   "zh": "第 %d/%d 个警报",
+   "es": "Alerta %d de %d"
   },
   "study.progress_practice": {
-   "en": "Practice %d of %d · Part %d of %d",
-   "vi": "Luyện tập %d/%d · Phần %d/%d",
-   "zh": "练习 %d/%d · 第 %d/%d 部分",
-   "es": "Práctica %d de %d · Parte %d de %d"
+   "en": "Practice %d of %d · %@",
+   "vi": "Luyện tập %d/%d · %@",
+   "zh": "练习 %d/%d · %@",
+   "es": "Práctica %d de %d · %@"
   },
   "study.pause": {
    "en": "Pause",
@@ -471,10 +489,10 @@ window.ALERT_TEST_TEXTS = {
    "es": "Abra SoundGuard Research en el iPhone"
   },
   "study.page_intro": {
-   "en": "Five types of alert are compared: text, pictogram, voice, text + voice and pictogram + voice. For each alert, the participant taps Answer as soon as they understand it (on the Watch: presses and holds the alert; for a voice-only alert, only once the phrase has played), then answers which hazard it is and how it is moving. Each type starts with a short practice.",
-   "vi": "Năm loại cảnh báo được so sánh: chữ, hình biểu tượng, giọng nói, chữ + giọng nói và hình biểu tượng + giọng nói. Với mỗi cảnh báo, người tham gia chạm Trả lời ngay khi hiểu cảnh báo (trên đồng hồ: nhấn giữ cảnh báo; với cảnh báo chỉ có giọng nói, chỉ sau khi phát hết câu), rồi trả lời đó là mối nguy nào và nó đang di chuyển như thế nào. Mỗi loại bắt đầu bằng một phần luyện tập ngắn.",
-   "zh": "本测试比较五种警报：文字、图形符号、语音、文字 + 语音和图形符号 + 语音。每次出现警报时，参与者一理解警报内容就立即轻点“回答”（在手表上则按住警报；仅有语音的警报需播放完毕后才能作答），然后回答是哪种危险以及它如何移动。每种警报开始前都有简短练习。",
-   "es": "Se comparan cinco tipos de alerta: texto, pictograma, voz, texto + voz y pictograma + voz. En cada alerta, el participante toca Responder en cuanto la entiende (en el reloj, mantiene presionada la alerta; en una alerta solo de voz, solo cuando termina la frase) y luego responde qué peligro es y cómo se mueve. Cada tipo comienza con una práctica breve."
+   "en": "Five types of alert are compared: text, pictogram, voice, text + voice and pictogram + voice. For each alert, the participant taps Answer as soon as they understand it (on the Watch: presses and holds the alert; for a voice-only alert, only once the phrase has played), then answers which hazard it is and how it is moving. A short practice comes first, one alert of each type; then the test alerts come in random order.",
+   "vi": "Năm loại cảnh báo được so sánh: chữ, hình biểu tượng, giọng nói, chữ + giọng nói và hình biểu tượng + giọng nói. Với mỗi cảnh báo, người tham gia chạm Trả lời ngay khi hiểu cảnh báo (trên đồng hồ: nhấn giữ cảnh báo; với cảnh báo chỉ có giọng nói, chỉ sau khi phát hết câu), rồi trả lời đó là mối nguy nào và nó đang di chuyển như thế nào. Trước tiên là một phần luyện tập ngắn, mỗi loại một cảnh báo; sau đó các cảnh báo kiểm tra xuất hiện theo thứ tự ngẫu nhiên.",
+   "zh": "本测试比较五种警报：文字、图形符号、语音、文字 + 语音和图形符号 + 语音。每次出现警报时，参与者一理解警报内容就立即轻点“回答”（在手表上则按住警报；仅有语音的警报需播放完毕后才能作答），然后回答是哪种危险以及它如何移动。先进行简短练习，每种警报一次；之后测试警报按随机顺序出现。",
+   "es": "Se comparan cinco tipos de alerta: texto, pictograma, voz, texto + voz y pictograma + voz. En cada alerta, el participante toca Responder en cuanto la entiende (en el reloj, mantiene presionada la alerta; en una alerta solo de voz, solo cuando termina la frase) y luego responde qué peligro es y cómo se mueve. Primero hay una práctica breve, una alerta de cada tipo; luego las alertas de prueba aparecen en orden aleatorio."
   },
   "study.how_title": {
    "en": "How it works",
@@ -519,10 +537,10 @@ window.ALERT_TEST_TEXTS = {
    "es": "Luego responda dos preguntas: qué peligro es y cómo se mueve."
   },
   "study.how_5": {
-   "en": "Each alert type starts with %d practice alerts. After each one, you see if you were right.",
-   "vi": "Mỗi loại cảnh báo bắt đầu bằng %d cảnh báo luyện tập. Sau mỗi cảnh báo luyện tập, bạn sẽ biết mình trả lời đúng hay sai.",
-   "zh": "每种警报先有 %d 次练习，每次练习后会显示你是否答对。",
-   "es": "Cada tipo de alerta comienza con %d alertas de práctica. Después de cada una, verá si respondió bien."
+   "en": "You start with %d practice alerts, one of each type. After each one, you see if you were right.",
+   "vi": "Bạn bắt đầu với %d cảnh báo luyện tập, mỗi loại một cảnh báo. Sau mỗi cảnh báo luyện tập, bạn sẽ biết mình trả lời đúng hay sai.",
+   "zh": "先进行 %d 次练习，每种警报一次。每次练习后会显示你是否答对。",
+   "es": "Primero hará %d alertas de práctica, una de cada tipo. Después de cada una, verá si respondió bien."
   },
   "preview.voice_after_stop": {
    "en": "Voice preview after Stop: the speaker is next to the microphone.",
@@ -632,17 +650,11 @@ window.ALERT_TEST_TEXTS = {
    "zh": "警报类型顺序",
    "es": "Orden de los tipos de alerta"
   },
-  "study.order_footer": {
-   "en": "Each participant's order is chosen at random at Start; every 10 participants on this device get all 10 orders, one each. The check mark shows the last participant's order.",
-   "vi": "Thứ tự của mỗi người tham gia được chọn ngẫu nhiên khi bắt đầu; cứ 10 người tham gia trên thiết bị này sẽ dùng đủ 10 thứ tự, mỗi người một thứ tự. Dấu kiểm cho biết thứ tự của người tham gia gần nhất.",
-   "zh": "每位参与者的顺序在开始时随机选定；本设备上每 10 位参与者会用到全部 10 种顺序，每人一种。勾号表示上一位参与者的顺序。",
-   "es": "El orden de cada participante se elige al azar al iniciar; cada 10 participantes en este dispositivo usan los 10 órdenes, uno por persona. La marca indica el orden del último participante."
-  },
   "study.order_random": {
-   "en": "Random at start",
-   "vi": "Ngẫu nhiên khi bắt đầu",
-   "zh": "开始时随机",
-   "es": "Aleatorio al iniciar"
+   "en": "Practice in a fixed order, then random",
+   "vi": "Luyện tập theo thứ tự cố định, sau đó ngẫu nhiên",
+   "zh": "先按固定顺序练习，之后随机",
+   "es": "Práctica en orden fijo, luego al azar"
   },
   "study.screen_section": {
    "en": "Alert screen",

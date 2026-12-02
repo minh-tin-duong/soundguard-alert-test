@@ -148,9 +148,9 @@ html.ios { --ios-bar: 60px; }
 .study-bottom { flex: 0 0 auto; padding-top: 8px; }
 .study p { margin: 0; }
 .study .gray { color: var(--s-gray); }
-.part { font-size: 20px; }
-.format { font-size: 36px; font-weight: 700; }
-.segment { font-size: 26px; font-weight: 600; color: var(--s-yellow); }
+/* the intro screens (Practice, Main test, Short break): the title as the apps' (36 pt bold, yellow), then the note */
+.intro-title { font-size: 36px; font-weight: 700; color: var(--s-yellow); }
+.intro-note { font-size: 22px; color: var(--s-ink); max-width: 30em; }
 .progress { font-size: 22px; font-weight: 600; }
 .countdown { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
 

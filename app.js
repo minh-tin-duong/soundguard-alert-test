@@ -1,8 +1,12 @@
 /*
  * The Alert Recognition Test, web app (Platform 2 of 06_SoundGuard_Alert_Test, README_Alert_Test.md section 6).
  * The nine steps: Open -> Language and appearance -> Consent -> Background (5 questions) -> Alert size (Your Apple
- * Watch menu and Fine-tune size) -> Sound check -> Start and How it works -> the test (5 parts) -> Finished, with Your tests
+ * Watch menu and Fine-tune size) -> Sound check -> Start and How it works -> the test -> Finished, with Your tests
  * (the tests done in this browser: Send by email, Delete, Take the test again).
+ * The test (since Dec 2, 2026, as the apps' StudySchedule.make): 5 practice alerts, one of each format in a fixed order
+ * (text, pictogram, voice, text + voice, pictogram + voice), each named on screen and followed by feedback; then 50
+ * test alerts, 10 per format, all mixed in random order (the format is not named), with a short break before test
+ * alerts 11, 21, 31 and 41. No order of formats is dealt any more.
  * The test itself follows SoundGuard Research's iPhone runner (03_SoundGuard_Research/iPhone/PhoneStudy.swift): the same
  * schedule (schedule.js, checked against the Swift code), countdown and Next, Answer, the two questions in random
  * order, practice feedback for 2.5 s, Pause and Stop, the page leaving the screen, and the same log columns
@@ -32,7 +36,9 @@
   const FEEDBACK_MS = 2500;
   const HAZARDS = SCHED.HAZARDS;
   const DIRECTIONS = SCHED.DIRECTIONS;
-  const BLOCKS = SPEC.schedule.blocks;
+  // the design (schedule.js = StudySchedule): 5 practice alerts, 50 test alerts, a break after every 10
+  const PRACTICE_TOTAL = SCHED.PRACTICE_TOTAL;
+  const TESTS_TOTAL = SCHED.TESTS_TOTAL;
   // the appearance the participant chooses at the Language step (Light preselected, config.js theme)
   const DEFAULT_THEME = CFG.theme === "dark" ? "dark" : "light";
   // the alerts are drawn at the chosen watch's size (the Alert size page's menu; No Apple Watch = spec
@@ -795,7 +801,7 @@
   function stepHowItWorks() {
     const msg = h("p", { class: "msg" });
     const steps = [T("test.how_1"), T("study.how_2", COUNTDOWN_S), T("test.how_3"), T("study.how_4"),
-                   T("study.how_5", SPEC.schedule.practice_per_block), T("test.how_headphones")];
+                   T("study.how_5", PRACTICE_TOTAL), T("test.how_headphones")];
     const start = button(T("test.start"), async () => {
       start.disabled = true;
       Voice.unlock();
@@ -879,44 +885,39 @@
     countdown: COUNTDOWN_S,
     status: "",
 
-    /** Deal the order from the study's database, make the ID and the schedule, and show Part 1. */
+    /**
+     * Make the ID and the schedule, tell the study's database (which answers closed once the study is full), and
+     * show the practice intro. No order is dealt: every test has the same design (schedule.js).
+     */
     async begin(msg) {
       this.participant = SCHED.makeID(new Date());
       const pre = this.baseInfo();
-      let orderIndex = null;
-      let method = "database_least_filled";
+      let reached = false;
       if (CFG.endpoint) {
-        for (let attempt = 0; attempt < 3 && orderIndex == null; attempt++) {
+        for (let attempt = 0; attempt < 3 && !reached; attempt++) {
           try {
             const r = await post({ action: "start", participant: this.participant, info: pre });
             if (r && r.closed) { stepClosed(true); return false; }
-            if (r && r.ok && Number.isInteger(r.order_index)) orderIndex = r.order_index;
+            if (r && r.ok) reached = true;
           } catch (e) {
             await sleep(2000);
           }
         }
       }
-      if (orderIndex == null) {
-        // no database (not set up, or no connection): a random order; the start is sent later with this order
-        orderIndex = cryptoRng().intBelow(SPEC.orders_williams.length);
-        method = CFG.endpoint ? "local_random_no_connection" : "local_random_no_endpoint";
-      }
-      const order = SPEC.orders_williams[orderIndex];
-      const { seed, rotation, trials } = SCHED.forParticipant(this.participant, order, SPEC.schedule.gap_s);
+      const { seed, rotation, trials } = SCHED.forParticipant(this.participant, SPEC.schedule.gap_s);
       this.schedule = trials;
       this.position = 0;
       this.events = [];
       this.rows = [];
       this.pauseRequested = false;
       this.info = Object.assign(pre, {
-        order, order_index: orderIndex, order_method: method, seed: seed.toString(), schedule_rotation: rotation,
+        seed: seed.toString(), schedule_rotation: rotation,
         schedule: trials.map((t) => ({ block: t.block, format: t.format, practice: t.practice, index: t.index,
           hazard: t.hazard, alarm_class: t.alarmClass, direction: t.direction })),
         status: "started",
       });
-      if (method === "local_random_no_connection") {
-        Outbox.push({ action: "start", participant: this.participant, info: this.info, order_index: orderIndex });
-      }
+      // no connection at the start: the start is sent later, from the queue
+      if (CFG.endpoint && !reached) Outbox.push({ action: "start", participant: this.participant, info: this.info });
       this.sendInfo();
       this.saveLocal();
       keepScreenOn();
@@ -934,8 +935,13 @@
         app_or_page_version: CFG.pageVersion,
         participant: this.participant,
         participant_id_method: "automatic",
-        tests_per_block: SPEC.schedule.tests_per_block,
-        practice_per_block: SPEC.schedule.practice_per_block,
+        // the design since Dec 2, 2026, as the apps write it (PhoneStudy.swift, StudyMode.swift)
+        design: "practice_1_per_format_then_50_tests_random_order",
+        practice_order: SCHED.PRACTICE_ORDER.slice(),
+        tests_per_format: SCHED.TESTS_PER_FORMAT,
+        tests_total: TESTS_TOTAL,
+        rest_every: SCHED.REST_EVERY,
+        practice_total: PRACTICE_TOTAL,
         response_timeout_s: "none",
         gap_s: SPEC.schedule.gap_s,
         practice_gap_s: SPEC.schedule.practice_gap_s,
@@ -1008,23 +1014,39 @@
 
     // --- screens
 
+    /**
+     * The intro screens (StudyText.introTitle / introNote): Practice (5 alerts, one of each type), Main test (50
+     * alerts in random order), and a Short break with the alerts left before test alerts 11, 21, 31 and 41. Every
+     * part has voice alerts, so Begin wakes the audio at each of them.
+     */
+    introTitle(t) {
+      return T(t.practice ? "study.practice" : (t.block <= 1 ? "study.main" : "study.rest"));
+    },
+
+    introNote(t) {
+      if (t.practice) return T("study.practice_note", PRACTICE_TOTAL);
+      if (t.block <= 1) return T("study.main_note", TESTS_TOTAL);
+      return T("study.remaining", TESTS_TOTAL - t.index + 1);
+    },
+
     enterIntro(t) {
       this.trial = t;
       this.phase = "intro";
+      Voice.keepAlive();
       showStudy(
         h("div", { class: "study-scroll" },
-          h("p", { class: "gray part", text: T("study.block", t.block, BLOCKS) }),
-          h("p", { class: "format", text: formatLabel(t.format) }),
-          h("p", { class: "segment", text: T(t.practice ? "study.practice" : "study.main") })),
+          h("p", { class: "intro-title", text: this.introTitle(t) }),
+          h("p", { class: "intro-note", text: this.introNote(t) })),
         h("div", { class: "study-bottom" },
           button(T("study.begin"), () => { Voice.keepAlive(); this.enterReady(); }, "sbtn green begin"),
           this.controls(null)));
     },
 
+    /** "Practice 2 of 5 · Pictogram" (each practice alert is named) or "Alert 12 of 50" (test alerts are not). */
     progressText(t) {
       return t.practice
-        ? T("study.progress_practice", t.index, SPEC.schedule.practice_per_block, t.block, BLOCKS)
-        : T("study.progress_test", t.index, SPEC.schedule.tests_per_block, t.block, BLOCKS);
+        ? T("study.progress_practice", t.index, PRACTICE_TOTAL, formatLabel(t.format))
+        : T("study.progress_test", t.index, TESTS_TOTAL);
     },
 
     enterReady() {
@@ -1241,7 +1263,7 @@
       const next = this.schedule[this.position];
       if (this.segment(next) !== this.segment(done)) {
         if (this.pauseRequested) { this.pauseRequested = false; this.logEvent("pause_at_intro", "after_trial"); }
-        if (next.block !== done.block) this.sendInfo();       // the info (events, count) after each part
+        if (next.block !== done.block) this.sendInfo();       // the info (events, count) at each intro and break
         this.enterIntro(next);
       } else {
         this.waitForNextAlert();
@@ -1543,7 +1565,7 @@
     const cell = (x) => (/[",\r\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x);
     const csv = [LOG_HEADER, ...rows].map((r) => r.map(cell).join(",")).join("\n") + "\n";
     const info = Object.assign({}, info0, { participant: p, platform: "web_app", status: rec.status, n_trials: rows.length,
-      order_index: Number.isInteger(info0.order_index) ? info0.order_index : null, server_started: "", server_updated: "" });
+      server_started: "", server_updated: "" });
     const enc = new TextEncoder();
     return { stamp, files: [[`session_${stamp}/response_log_${stamp}.csv`, enc.encode(csv)],
                             [`session_${stamp}/study_info_${stamp}.json`, enc.encode(sortedJSON(info))]] };
@@ -1567,7 +1589,7 @@
              blob: new Blob([zip], { type: "application/zip" }) };
   }
 
-  /** Complete, Stopped after n of 60 alerts, or (the page was closed during the test) Not finished: n of 60. */
+  /** Complete, Stopped after n of 55 alerts, or (the page was closed during the test) Not finished: n of 55. */
   function testStatus(rec) {
     if (rec.status === "complete") return T("tests.complete");
     return T(rec.status === "stopped" ? "tests.stopped" : "tests.unfinished", rec.alerts_done || 0);
@@ -1653,7 +1675,7 @@
             Sessions.remove(ids);
             for (const id of ids) {
               Outbox.dropFor(id);
-              // the database keeps the rows and marks the test deleted (its order is given back, it does not count)
+              // the database keeps the rows and marks the test deleted (it does not count)
               if (CFG.endpoint) Outbox.push({ action: "delete", participant: id });
             }
             stepYourTests(from, []);
@@ -1737,7 +1759,7 @@
       h("h1", { text: T("finish.emailed_page") })));     // submitted: nothing left to do (no Your tests here)
   }
 
-  /** Take the test again: from the Language and appearance step, with a new ID and order at Start. */
+  /** Take the test again: from the Language and appearance step, with a new ID (and so a new schedule) at Start. */
   function takeTestAgain() {
     Outbox.listeners = [];
     Study.phase = "off";

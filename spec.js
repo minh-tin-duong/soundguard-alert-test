@@ -1,6 +1,6 @@
 // Made by tools/build.py from ../common/alert_test_spec.json. Do not edit.
 window.ALERT_TEST_SPEC = {
- "about": "The one design all three platforms (1_iPhone_app, 2_web_app, 3_qualtrics) follow. Read with README_Alert_Test.md. The schedule algorithm is SoundGuard's own (03_SoundGuard_Research/Shared/StudyShared.swift, StudySchedule.make); only the formats and orders below are new.",
+ "about": "The one design all three platforms (1_iPhone_app, 2_web_app, 3_qualtrics) follow. Read with README_Alert_Test.md. The schedule algorithm is SoundGuard's own (03_SoundGuard_Research/Shared/StudyShared.swift, StudySchedule.make). Since Dec 2, 2026 (Jake): 5 practice alerts, one of each format in a fixed order and named on screen, then 50 test alerts (10 per format) in random order, with a short break after every 10; the 10 Williams orders are no longer used.",
  "names": {
   "study_title": "Effects of Alert Format on Recognizing Construction Warning Alarms on a Smartwatch: Accuracy and Response Time",
   "test_name": {
@@ -82,82 +82,24 @@ window.ALERT_TEST_SPEC = {
   }
  ],
  "format_notes": "Voice alone: the screen shows only a speaker symbol and Answer appears when the whole phrase has played (StudyRunnerPacing.voiceAnswerFallbackS = 10 s if the end is never reported). Combined formats: the screen alert and the same voice phrase start together, and Answer is there at once. The labels of the two new formats are drafts to proofread.",
- "orders_williams": [
-  [
+ "design": {
+  "since": "2026-12-02",
+  "practice": "5 alerts first, one of each format in practice_order, each named on screen ('Practice 2 of 5 · Pictogram'), with feedback after each; every hazard once (shuffled), each with a random direction",
+  "practice_order": [
    "text",
    "pictogram",
-   "pictogram_voice",
    "voice",
-   "text_voice"
-  ],
-  [
-   "pictogram",
-   "voice",
-   "text",
    "text_voice",
    "pictogram_voice"
   ],
-  [
-   "voice",
-   "text_voice",
-   "pictogram",
-   "pictogram_voice",
-   "text"
-  ],
-  [
-   "text_voice",
-   "pictogram_voice",
-   "voice",
-   "text",
-   "pictogram"
-  ],
-  [
-   "pictogram_voice",
-   "text",
-   "text_voice",
-   "pictogram",
-   "voice"
-  ],
-  [
-   "text_voice",
-   "voice",
-   "pictogram_voice",
-   "pictogram",
-   "text"
-  ],
-  [
-   "pictogram_voice",
-   "text_voice",
-   "text",
-   "voice",
-   "pictogram"
-  ],
-  [
-   "text",
-   "pictogram_voice",
-   "pictogram",
-   "text_voice",
-   "voice"
-  ],
-  [
-   "pictogram",
-   "text",
-   "voice",
-   "pictogram_voice",
-   "text_voice"
-  ],
-  [
-   "voice",
-   "pictogram",
-   "text_voice",
-   "text",
-   "pictogram_voice"
-  ]
- ],
- "orders_note": "Williams design for 5 formats (odd, so 10 sequences: rows 0-4 are 0,1,4,2,3 plus i mod 5; rows 5-9 are their reverses; format index 0 text, 1 pictogram, 2 voice, 3 text_voice, 4 pictogram_voice). Every format is in every position twice and every ordered pair of neighbours appears twice. Order index 0-9 is stored as order_index.",
- "order_dealing": "Online, the next order comes from one shared count for all participants (iPhone app: the iCloud public database; web app: the study database; Qualtrics: Randomizer, evenly present), so the 10 orders fill evenly (6 each for 60). A participant who does not finish gives the order back only if the platform can do so safely; otherwise over-filling by one or two is accepted.",
+  "test": "50 alerts, 10 per format, made per format as the earlier blocks were (every hazard twice with two different directions; directions 4, 3, 3 per format, the one shown 4 times rotating over the formats), then all 50 mixed in random order with the same hazard never twice in a row; the format is not named",
+  "rest": "a 'Short break' screen with the alerts left before test alerts 11, 21, 31 and 41 (40, 30, 20, 10 left); Begin continues",
+  "block_field": "block 0 = practice; blocks 1-5 = test alerts 1-10, 11-20, 21-30, 31-40, 41-50 (the stretches between breaks); index = practice 1-5, test 1-50",
+  "orders": "none: no order is dealt (no Williams orders, no shared count); order_index is -1 or absent",
+  "before": "until Dec 1, 2026: five blocks, one per format, each with 2 practice + 10 test alerts, in one of 10 Williams orders (see _versions/before_random_design_20261202)"
+ },
  "schedule": {
-  "algorithm": "StudySchedule.make(seed:rotation:order:gap:) in 03_SoundGuard_Research/Shared/StudyShared.swift, unchanged, with the 5-format order. Random numbers: SeededGenerator (SplitMix64) and Swift's own shuffled(using:), randomElement(using:) and Double.random(in:using:) algorithms, which a port must reproduce exactly.",
+  "algorithm": "StudySchedule.make(seed:rotation:gap:) in 03_SoundGuard_Research/Shared/StudyShared.swift (Dec 2, 2026). Random numbers: SeededGenerator (SplitMix64) and Swift's own shuffled(using:), randomElement(using:), Int.random(in:using:) and Double.random(in:using:) algorithms, which a port must reproduce exactly. Order of draws: practice (hazards shuffled; per practice alert a direction then a gap), then per format in StudyFormat.allCases order (text, pictogram, voice, text_voice, pictogram_voice) the hazards shuffled; then the 50 drawn one at a time (Int.random(in: 0..<allowed.count) over the remaining types whose hazard differs from the previous one, restarting on a dead end, up to 200 tries); then one gap per test alert.",
   "seed": "StudyID.seed(for: id): FNV-1a 64-bit over the ID's UTF-8 bytes",
   "rotation": "Int(seed % 3)",
   "gap_s": [
@@ -168,10 +110,7 @@ window.ALERT_TEST_SPEC = {
    3,
    6
   ],
-  "practice_per_block": 2,
-  "tests_per_block": 10,
-  "blocks": 5,
-  "alerts_total": 60,
+  "alerts_total": 55,
   "hazards": [
    "backup",
    "intellicone",
@@ -191,7 +130,11 @@ window.ALERT_TEST_SPEC = {
    "moving_away",
    "constant_distance"
   ],
-  "participant_id": "StudyID.make: yyyyMMdd-HHmm-XXXX, 4 characters from ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+  "participant_id": "StudyID.make: yyyyMMdd-HHmm-XXXX, 4 characters from ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+  "practice_total": 5,
+  "tests_per_format": 10,
+  "tests_total": 50,
+  "rest_every": 10
  },
  "pacing": {
   "countdown_s": 3,
@@ -538,7 +481,7 @@ window.ALERT_TEST_SPEC = {
     ],
     [
      "Activities and Procedures",
-     "You will answer a few questions about yourself and check that you can hear the voice. Then you will see or hear 60 short alerts in five parts, with 2 practice alerts at the start of each part. For each alert, you tap Answer as soon as you understand it, then choose which hazard it warns of and which way it moves."
+     "You will answer a few questions about yourself and check that you can hear the voice. Then you will see or hear 55 short alerts: first 5 practice alerts, one of each type, then 50 test alerts in random order, with a short break after every 10. For each alert, you tap Answer as soon as you understand it, then choose which hazard it warns of and which way it moves."
     ],
     [
      "Participation Time",
@@ -605,7 +548,7 @@ window.ALERT_TEST_SPEC = {
     ],
     [
      "Hoạt động và quy trình",
-     "Bạn sẽ trả lời một vài câu hỏi về bản thân và kiểm tra để chắc rằng bạn nghe được giọng nói. Sau đó, bạn sẽ xem hoặc nghe 60 cảnh báo ngắn, chia thành năm phần, mỗi phần bắt đầu bằng 2 cảnh báo luyện tập. Với mỗi cảnh báo, bạn chạm nút Trả lời ngay khi hiểu cảnh báo, rồi chọn mối nguy mà cảnh báo đó báo hiệu và hướng di chuyển của nó."
+     "Bạn sẽ trả lời một vài câu hỏi về bản thân và kiểm tra để chắc rằng bạn nghe được giọng nói. Sau đó, bạn sẽ xem hoặc nghe 55 cảnh báo ngắn: trước tiên là 5 cảnh báo luyện tập, mỗi loại một cảnh báo, rồi 50 cảnh báo kiểm tra theo thứ tự ngẫu nhiên, có nghỉ ngắn sau mỗi 10 cảnh báo. Với mỗi cảnh báo, bạn chạm nút Trả lời ngay khi hiểu cảnh báo, rồi chọn mối nguy mà cảnh báo đó báo hiệu và hướng di chuyển của nó."
     ],
     [
      "Thời gian tham gia",
@@ -672,7 +615,7 @@ window.ALERT_TEST_SPEC = {
     ],
     [
      "活动与流程",
-     "你将回答几个关于你自己的问题，并确认你能听清语音。然后你将看到或听到 60 个简短警报，分为五个部分，每部分开始时有 2 个练习警报。对于每个警报，你一理解其内容就立即轻点“回答”，然后选择它提示的是哪种危险，以及它朝哪个方向移动。"
+     "你将回答几个关于你自己的问题，并确认你能听清语音。然后你将看到或听到 55 个简短警报：先是 5 个练习警报，每种一个，然后是按随机顺序出现的 50 个测试警报，每 10 个之后有一次短暂休息。对于每个警报，你一理解其内容就立即轻点“回答”，然后选择它提示的是哪种危险，以及它朝哪个方向移动。"
     ],
     [
      "参与时间",
@@ -739,7 +682,7 @@ window.ALERT_TEST_SPEC = {
     ],
     [
      "Actividades y procedimientos",
-     "Responderá algunas preguntas sobre usted y comprobará que puede oír la voz. Luego verá u oirá 60 alertas breves en cinco partes, con 2 alertas de práctica al inicio de cada parte. En cada alerta, tocará Responder en cuanto la entienda y luego elegirá de qué peligro avisa y hacia dónde se mueve."
+     "Responderá algunas preguntas sobre usted y comprobará que puede oír la voz. Luego verá u oirá 55 alertas breves: primero 5 alertas de práctica, una de cada tipo, y luego 50 alertas de prueba en orden aleatorio, con una pausa breve después de cada 10. En cada alerta, tocará Responder en cuanto la entienda y luego elegirá de qué peligro avisa y hacia dónde se mueve."
     ],
     [
      "Tiempo de participación",
@@ -804,11 +747,10 @@ window.ALERT_TEST_SPEC = {
  },
  "translations": "New texts (consent, background questions, messages) are English only here; vi, zh and es are added later in this one file and proofread. Until then each platform falls back to English for them. Texts that already exist in the app (alarm names, direction words, voice phrases, format labels, How it works, buttons) come from 03_SoundGuard_Research/Shared/Localization.swift in all four languages.",
  "data_out": {
-  "response_log_columns": "StudyLog.header in 03_SoundGuard_Research/Shared/StudyShared.swift, unchanged; alert_device = iphone_alone (app), web, or qualtrics",
+  "response_log_columns": "StudyLog.header in 03_SoundGuard_Research/Shared/StudyShared.swift, unchanged; alert_device = iphone_alone (app), web, or qualtrics. Since Dec 2, 2026 block 0 = practice and blocks 1-5 = test alerts 1-10 ... 41-50; trial = 1-5 (practice) or 1-50 (test); format varies within a block.",
   "study_info_adds": [
    "platform",
-   "order_index",
-   "order",
+   "design (practice_1_per_format_then_50_tests_random_order), practice_order, tests_per_format, tests_total, rest_every",
    "watch_model",
    "background (the 5 answers by id)",
    "audio_route",
@@ -1279,16 +1221,16 @@ window.ALERT_TEST_SPEC = {
     "es": "Completa"
    },
    "tests.stopped": {
-    "en": "Stopped after %d of 60 alerts",
-    "vi": "Đã dừng sau %d/60 cảnh báo",
-    "zh": "在第 %d 个警报后停止（共 60 个）",
-    "es": "Detenida tras %d de 60 alertas"
+    "en": "Stopped after %d of 55 alerts",
+    "vi": "Đã dừng sau %d/55 cảnh báo",
+    "zh": "在第 %d 个警报后停止（共 55 个）",
+    "es": "Detenida tras %d de 55 alertas"
    },
    "tests.unfinished": {
-    "en": "Not finished: %d of 60 alerts",
-    "vi": "Chưa hoàn thành: %d/60 cảnh báo",
-    "zh": "未完成：%d/60 个警报",
-    "es": "Sin terminar: %d de 60 alertas"
+    "en": "Not finished: %d of 55 alerts",
+    "vi": "Chưa hoàn thành: %d/55 cảnh báo",
+    "zh": "未完成：%d/55 个警报",
+    "es": "Sin terminar: %d de 55 alertas"
    },
    "tests.sent": {
     "en": "Submitted",
@@ -1399,10 +1341,10 @@ window.ALERT_TEST_SPEC = {
     "es": "Luego responda dos preguntas: qué peligro es y cómo se mueve."
    },
    "study.how_5": {
-    "en": "Each alert type starts with %d practice alerts. After each one, you see if you were right.",
-    "vi": "Mỗi loại cảnh báo bắt đầu bằng %d cảnh báo luyện tập. Sau mỗi cảnh báo luyện tập, bạn sẽ biết mình trả lời đúng hay sai.",
-    "zh": "每种警报先有 %d 次练习，每次练习后会显示你是否答对。",
-    "es": "Cada tipo de alerta comienza con %d alertas de práctica. Después de cada una, verá si respondió bien."
+    "en": "You start with %d practice alerts, one of each type. After each one, you see if you were right.",
+    "vi": "Bạn bắt đầu với %d cảnh báo luyện tập, mỗi loại một cảnh báo. Sau mỗi cảnh báo luyện tập, bạn sẽ biết mình trả lời đúng hay sai.",
+    "zh": "先进行 %d 次练习，每种警报一次。每次练习后会显示你是否答对。",
+    "es": "Primero hará %d alertas de práctica, una de cada tipo. Después de cada una, verá si respondió bien."
    },
    "study.which_hazard": {
     "en": "Which hazard?",
@@ -1517,6 +1459,48 @@ window.ALERT_TEST_SPEC = {
     "vi": "Chọn ngôn ngữ của bạn trong menu ở đầu trang này, rồi bấm nút mũi tên để tiếp tục.",
     "zh": "请在本页顶部的菜单中选择语言，然后点击箭头按钮继续。",
     "es": "Elija su idioma en el menú de la parte superior de esta página y luego continúe con el botón de flecha."
+   },
+   "study.progress_practice": {
+    "en": "Practice %d of %d · %@",
+    "vi": "Luyện tập %d/%d · %@",
+    "zh": "练习 %d/%d · %@",
+    "es": "Práctica %d de %d · %@"
+   },
+   "study.progress_test": {
+    "en": "Alert %d of %d",
+    "vi": "Cảnh báo %d/%d",
+    "zh": "第 %d/%d 个警报",
+    "es": "Alerta %d de %d"
+   },
+   "study.practice_note": {
+    "en": "%d alerts, one of each type",
+    "vi": "%d cảnh báo, mỗi loại một cảnh báo",
+    "zh": "%d 个警报，每种一个",
+    "es": "%d alertas, una de cada tipo"
+   },
+   "study.main_note": {
+    "en": "%d alerts. The alert types come in random order.",
+    "vi": "%d cảnh báo. Các loại cảnh báo xuất hiện theo thứ tự ngẫu nhiên.",
+    "zh": "%d 个警报，警报类型按随机顺序出现。",
+    "es": "%d alertas. Los tipos de alerta aparecen en orden aleatorio."
+   },
+   "study.rest": {
+    "en": "Short break",
+    "vi": "Nghỉ ngắn",
+    "zh": "短暂休息",
+    "es": "Pausa breve"
+   },
+   "study.remaining": {
+    "en": "%d alerts left. Tap Begin when you are ready.",
+    "vi": "Còn %d cảnh báo. Nhấn Bắt đầu khi bạn sẵn sàng.",
+    "zh": "还剩 %d 个警报。准备好后请点按“开始”。",
+    "es": "Quedan %d alertas. Toque Comenzar cuando quiera continuar."
+   },
+   "study.main": {
+    "en": "Main test",
+    "vi": "Kiểm tra chính thức",
+    "zh": "正式测试",
+    "es": "Prueba principal"
    }
   }
  },
@@ -1526,7 +1510,7 @@ window.ALERT_TEST_SPEC = {
   "questions_timing": "Taps in the first 0.3 s of the questions page are ignored; the answer is taken as soon as both are chosen; practice feedback shows for 2.5 s with no button.",
   "sound_check": "Title, two numbered steps, Play (then 'Play again'), question 'Which alarm did you hear?', wrong 'Not quite. Listen again.', right 'Correct. You can hear the voice.' (participant_texts).",
   "how_it_works": "Its own step after the sound check and before the test, with test.how_1, study.how_2, test.how_3, study.how_4, study.how_5 and test.how_headphones.",
-  "study_info": "language = the app code (en, vi, zh-Hans, es-419); q2_role = 'not_asked' for students; app_or_page_version on every platform; order_index 0-9 online (the lab keeps 1-10; the analysis uses 'order'); times in local time with time_zone recorded (Qualtrics: UTC, recorded as time_zone 'UTC').",
+  "study_info": "language = the app code (en, vi, zh-Hans, es-419); q2_role = 'not_asked' for students; app_or_page_version on every platform; times in local time with time_zone recorded (Qualtrics: UTC, recorded as time_zone 'UTC').",
   "css_px_per_inch": "Web and Qualtrics: 163 on touch devices (pointer: coarse), 96 on computers.",
   "sent_claims": "Only say 'Sent' when the email was really sent (Mail reports sent, or the server answered ok). Share sheet or a mailto link: say finish.attach_send."
  }
