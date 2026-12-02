@@ -48,13 +48,17 @@ html.ios { --ios-bar: 60px; }
         font-size: 17px; line-height: 1.45; }
 /* A page with Back / Next (app.js pinBottom): the page fills the screen without scrolling; the card's content scrolls
    inside it and the buttons (and on Alert size the preview and Fine-tune size) stay at the bottom, in view. */
-.page:has(> .card.split) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+/* 100dvh already ends above Safari's floating bar on an iPhone, so the buttons sit just above its line: only a small
+   gap below, and a little less room on top (the card starts closer to the address bar without touching it). */
+.page:has(> .card.split) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+                           padding-top: 8px; padding-bottom: 10px; }
 .card.split { flex: 0 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
-.card-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+.card-scroll { flex: 1 1 auto; min-height: 48px; overflow-y: auto; -webkit-overflow-scrolling: touch;
                margin: -4px -6px 0; padding: 4px 6px 0; }
-.card-pinned { flex: 0 1 auto; min-height: 0; max-height: 80%; display: flex; flex-direction: column;
+.card-pinned { flex: 0 0 auto; display: flex; flex-direction: column;
                border-top: 1px solid var(--line); margin: 8px -18px 0; padding: 4px 18px 0; }
-.pin-group { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+/* the preview and Fine-tune keep their full height; the text above scrolls instead (it shrinks first) */
+.pin-group { flex: 0 0 auto; }
 .card-pinned > .row { flex: 0 0 auto; }
 .card-pinned > .row:last-child { margin-top: 12px; }
 .card-pinned .preview-host { margin-top: 8px; }
