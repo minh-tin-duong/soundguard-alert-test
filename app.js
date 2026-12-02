@@ -482,8 +482,21 @@
   }
 
   /** Step 2: language, then appearance (Light preselected, or Dark), with a small preview of an alert. */
+  /** The language shown first: the browser's own when it is one of the test's languages, otherwise English (as the
+   *  iPhone app starts in the phone's language), so the page opens once, already in a language. */
+  function initialLang() {
+    const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
+    for (const p of prefs) {
+      const code = String(p || "").toLowerCase().split("-")[0];
+      if (SPEC.languages.includes(code)) return code;
+    }
+    return "en";
+  }
+
   function stepLanguage(chosen) {
-    const lang = chosen || null;
+    const lang = chosen || initialLang();
+    state.lang = lang;
+    document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
     const langButtons = SPEC.languages.map((l) => h("button", {
       type: "button", class: `btn choice big${lang === l ? " chosen" : ""}`, "aria-pressed": lang === l ? "true" : "false",
       onclick: () => {
