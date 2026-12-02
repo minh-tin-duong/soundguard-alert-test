@@ -233,3 +233,34 @@ html.ios { --ios-bar: 60px; }
 .appearance-note { margin-top: 18px; font-weight: 600; }
 .test-not-sent { color: var(--muted); font-weight: 600; }
 .contact { margin-top: 16px; font-size: 15px; }
+
+/* ------------------------------------------------------------------ Preview alerts (web 1.8, as SoundGuard Research) */
+.btn.preview-link { text-align: left; font-weight: 600; position: relative; padding-right: 40px; }
+.btn.preview-link::after { content: "\203A"; position: absolute; right: 16px; top: 50%; transform: translateY(-52%);
+                           font-size: 26px; color: var(--muted); }
+.pv-page { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 6px 12px 10px; gap: 10px; }
+.pv-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; }
+.pv-back { position: absolute; left: 0; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(127,127,127,0.35);
+           background: var(--s-card); color: var(--s-ink); font-size: 30px; line-height: 1; cursor: pointer; padding: 0 0 4px; }
+.pv-title { font-size: 20px; font-weight: 700; }
+.pv-bar { background: var(--s-card); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px;
+          max-width: 600px; width: 100%; margin: 0 auto; }
+.pv-chips { display: flex; gap: 6px; }
+.pv-chip { flex: 1; min-height: 40px; border: none; border-radius: 9px; padding: 4px 6px; font: inherit; font-size: 16px;
+           line-height: 1.15; color: var(--s-ink); background: rgba(127,127,127,0.14); cursor: pointer; }
+.pv-chip.on { background: rgba(127,127,127,0.42); font-weight: 700; }
+.pv-seg { display: flex; background: rgba(127,127,127,0.16); border-radius: 10px; padding: 2px; }
+.pv-segbtn { flex: 1; min-height: 34px; border: none; border-radius: 8px; background: transparent; color: var(--s-ink);
+             font: inherit; font-size: 15px; cursor: pointer; }
+.pv-segbtn.on { background: var(--s-bg); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.pv-alert { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pv-pager { display: flex; align-items: center; gap: 8px; }
+.pv-arrow { width: 52px; height: 48px; border: none; background: transparent; color: #2f6fe4; font-size: 40px;
+            line-height: 1; cursor: pointer; padding: 0 0 6px; }
+.theme-dark .pv-arrow { color: #4a8cff; }
+.pv-mid { flex: 1; text-align: center; min-width: 0; }
+.pv-count { font-size: 14px; color: var(--s-gray); font-variant-numeric: tabular-nums; }
+.pv-name { font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.pv-play { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border: none;
+           border-radius: 14px; background: #2f6fe4; color: #fff; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
+.pv-play svg path[stroke] { stroke-width: 8; }
