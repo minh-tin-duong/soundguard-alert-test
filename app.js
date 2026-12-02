@@ -167,10 +167,46 @@
     card.classList.add("split");
   }
 
+  /**
+   * On a short screen (an iPhone SE, or any iPhone with Safari's bars) the pinned Alert size preview and Fine-tune
+   * size would leave almost no room above them, and the Your Apple Watch menu was hidden in a sliver of scrolling
+   * text. Then they go back into the scrolling part (in their place, under the menu), and only Back / Next stay pinned.
+   */
+  function relaxPins(card) {
+    if (!card) return;
+    const scroll = card.querySelector(":scope > .card-scroll");
+    const group = card.querySelector(":scope > .card-pinned > .pin-group");
+    if (!scroll || !group || !group.children.length || scroll.clientHeight >= 160) return;
+    const parts = Array.from(group.children).filter((k) => !k.classList.contains("msg"));
+    if (!parts.length) return;
+    // the pinned parts came between the menu (and its note) and the hint: put them back before the hint
+    const hint = scroll.lastElementChild;
+    parts.forEach((k) => scroll.insertBefore(k, hint));
+    if (!group.children.length) group.remove();
+  }
+
   function showStudy(...nodes) {
     app.className = `study theme-${state.theme}`;
     app.textContent = "";
     nodes.forEach((n) => n && app.appendChild(n));
+  }
+
+  /**
+   * Answer buttons never break a word in the middle ("CONSTANT-E" in Spanish on a 393 px phone): the buttons of one
+   * group get a smaller font, 1 px at a time down to 12 px, until every word fits its button; only if a word still
+   * does not fit may it break (style.css .qbtn overflow-wrap).
+   */
+  function fitWords(grid) {
+    const btns = Array.from(grid.querySelectorAll(".qbtn"));
+    if (!btns.length) return;
+    btns.forEach((b) => { b.style.fontSize = ""; b.style.overflowWrap = "normal"; });
+    let size = parseFloat(getComputedStyle(btns[0]).fontSize);
+    const over = () => btns.some((b) => b.scrollWidth > b.clientWidth + 0.5);
+    while (size > 12 && over()) {
+      size -= 1;
+      btns.forEach((b) => { b.style.fontSize = `${size}px`; });
+    }
+    if (over()) btns.forEach((b) => { b.style.overflowWrap = ""; });
   }
 
   function button(label, onClick, cls) {
@@ -678,6 +714,7 @@
       const img = AV.images(CFG.assetBase, "backup", "moving_toward", state.theme);
       AV.render(host, Object.assign({ format: "text", words: w, model: state.model, s, theme: state.theme, clock: true,
                                       outline: true }, img));
+      relaxPins(app.querySelector(":scope > main.card"));
     };
     menu.addEventListener("change", () => {
       state.watchChoice = menu.value;
@@ -779,7 +816,7 @@
       h("h1", { text: T("sound.title") }),
       h("ol", { class: "steps" }, h("li", { text: T("sound.step1") }), h("li", { text: T("sound.step2") })),
       playButton,
-      choiceRow, msg,
+      choiceRow, Object.assign(msg, { className: "msg pin" }),     // "Not quite" / "Correct" in view above Back / Next
       h("div", { class: "row" }, button(T("nav.back"), () => stepAlertSize(), "btn"), next)));
   }
 
@@ -817,12 +854,14 @@
       }
       const ok = await Study.begin(msg);
       if (!ok) start.disabled = false;
-    }, "btn primary big");
+    }, "btn primary");
+    // Start the test beside Back in the pinned bottom row (as Back / Next on the other pages); its loading or error
+    // message just above that row, so it is seen without scrolling
     show(h("main", { class: "card how-page" },
       h("h1", { text: T("study.how_title") }),
       h("ol", { class: "steps" }, steps.map((x) => h("li", { text: x }))),
-      start, msg,
-      h("div", { class: "row" }, button(T("nav.back"), () => stepSound(), "btn"))));
+      Object.assign(msg, { className: "msg pin" }),
+      h("div", { class: "row" }, button(T("nav.back"), () => stepSound(), "btn"), start)));
   }
 
   function enterFullscreen() {
@@ -1188,6 +1227,7 @@
         card(2, T("study.which_direction"), "dir", this.directionOptions.map((x) =>
           qbtn("direction", x, this.directionChoice === x, directionWords(x), () => this.answerDirection(x)))));
       showStudy(q);
+      q.querySelectorAll(".qgrid").forEach(fitWords);
     },
 
     answerHazard(x) {
@@ -1725,12 +1765,13 @@
       const codes = files.map((f) => f.participant).join(", ");
       Links.open(`mailto:${STUDY_EMAIL}?subject=${encodeURIComponent(codes)}&body=${encodeURIComponent(T("tests.email_body", codes))}`);
       stepAttachSend(names, from);
-    }, "btn primary big");
+    }, "btn primary");
+    // the forward button beside Back in the pinned bottom row, as on the other pages
     show(h("main", { class: "card" },
       h("h1", { text: T("finish.send") }),
       h("p", { text: T(CFG.endpoint ? "web.fallback_intro" : "web.fallback_intro_no_server") }),
-      emailSteps(names), go,
-      h("div", { class: "row" }, button(T("nav.back"), () => stepYourTests(from, files.map((f) => f.participant)), "btn"))));
+      emailSteps(names),
+      h("div", { class: "row" }, button(T("nav.back"), () => stepYourTests(from, files.map((f) => f.participant)), "btn"), go)));
   }
 
   /** After the participant's email app was opened: attach the saved file and tap Send (the steps again). */

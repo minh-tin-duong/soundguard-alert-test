@@ -780,7 +780,7 @@ window.ALERT_TEST_SPEC = {
  },
  "web_alert_size": "No bank-card calibration (Jake, Dec 1). The alert is drawn at the watch's size using a standard CSS pixel size: 163 CSS px per inch on phones and tablets (iOS points and Android dp are about 1/160 in), 96 per inch on computers; recorded as size_method = standard_css.",
  "participant_texts": {
-  "about": "ONE wording for every shared screen on all platforms (iPhone app, web app, Qualtrics), in en/vi/zh/es (vi/zh/es proofread on 2026-12-01, see common/Proofreading_2026-12-01.md; the researcher confirms the items listed there). Keys follow the iPhone app's Localization.swift. size.hint is the iPhone wording, size.hint_screen the web/Qualtrics one; finish.emailed (app) / finish.emailed_page (web); finish.attach_send is the web fallback after opening the participant's own email app (never 'Sent'). language.note_qualtrics is the Qualtrics language page's note.",
+  "about": "ONE wording for every shared screen on all platforms (iPhone app, web app, Qualtrics), in en/vi/zh/es (vi/zh/es proofread on 2026-12-01, see common/Proofreading_2026-12-01.md; the researcher confirms the items listed there). Keys follow the iPhone app's Localization.swift. size.hint is the iPhone wording, size.hint_screen the web/Qualtrics one; finish.emailed (app) / finish.emailed_page (web); finish.attach_send is the web fallback after opening the participant's own email app (never 'Sent'). language.note_qualtrics is the Qualtrics language page's note. appearance.note_qualtrics is the Qualtrics Appearance page's note (Dec 2, 2026: in Qualtrics, Dark changes only the alerts).",
   "texts": {
    "language.title": {
     "en": "Language and appearance",
@@ -1066,19 +1066,19 @@ window.ALERT_TEST_SPEC = {
    },
    "end.declined": {
     "en": "Thank you for your interest. The test has ended, and nothing has been saved.",
-    "vi": "Cảm ơn bạn đã quan tâm. Bài kiểm tra đã kết thúc và không có dữ liệu nào được lưu.",
+    "vi": "Cảm ơn bạn đã quan tâm. Bài kiểm tra đã kết thúc và không có dữ liệu nào được lưu.",
     "zh": "感谢你的关注。测试已结束，未保存任何内容。",
     "es": "Gracias por su interés. La prueba ha terminado y no se ha guardado nada."
    },
    "end.not_eligible": {
     "en": "Thank you for your interest. This test needs you to hear speech through earphones, so it ends here. Nothing has been saved.",
-    "vi": "Cảm ơn bạn đã quan tâm. Bài kiểm tra này yêu cầu bạn nghe được lời nói qua tai nghe, nên bài kiểm tra kết thúc tại đây. Không có dữ liệu nào được lưu.",
+    "vi": "Cảm ơn bạn đã quan tâm. Bài kiểm tra này yêu cầu bạn nghe được lời nói qua tai nghe, nên bài kiểm tra kết thúc tại đây. Không có dữ liệu nào được lưu.",
     "zh": "感谢你的关注。本测试要求你能通过耳机听清语音，因此测试到此结束。未保存任何内容。",
     "es": "Gracias por su interés. Esta prueba requiere que pueda oír la voz con audífonos o auriculares, así que termina aquí. No se ha guardado nada."
    },
    "home.closed": {
     "en": "This study is now closed. Thank you for your interest.",
-    "vi": "Nghiên cứu này đã kết thúc. Cảm ơn bạn đã quan tâm.",
+    "vi": "Nghiên cứu này đã kết thúc. Cảm ơn bạn đã quan tâm.",
     "zh": "本研究已结束。感谢你的关注。",
     "es": "Este estudio ya está cerrado. Gracias por su interés."
    },
@@ -1170,7 +1170,7 @@ window.ALERT_TEST_SPEC = {
     "en": "Keep your earphones on for the whole test.",
     "vi": "Hãy đeo tai nghe trong suốt bài kiểm tra.",
     "zh": "整个测试过程中请一直戴着耳机。",
-    "es": "Mantenga puestos los audífonos durante toda la prueba."
+    "es": "Mantenga puestos los audífonos o auriculares durante toda la prueba."
    },
    "test.start": {
     "en": "Start the test",
@@ -1180,7 +1180,7 @@ window.ALERT_TEST_SPEC = {
    },
    "finish.stopped": {
     "en": "Test stopped. Thank you!",
-    "vi": "Đã dừng bài kiểm tra. Cảm ơn bạn!",
+    "vi": "Đã dừng bài kiểm tra. Cảm ơn bạn!",
     "zh": "测试已停止，谢谢！",
     "es": "Prueba detenida. ¡Gracias!"
    },
@@ -1203,15 +1203,15 @@ window.ALERT_TEST_SPEC = {
     "es": "Enviar resultados"
    },
    "finish.emailed": {
-    "en": "Sent. Thank you! You can close the app.",
-    "vi": "Đã gửi. Cảm ơn bạn! Bạn có thể đóng ứng dụng.",
-    "zh": "已发送。谢谢！你可以关闭此应用。",
+    "en": "Submitted. Thank you! You can close the app.",
+    "vi": "Đã gửi. Cảm ơn bạn! Bạn có thể đóng ứng dụng.",
+    "zh": "已提交。谢谢！你可以关闭此应用。",
     "es": "Enviado. ¡Gracias! Puede cerrar la aplicación."
    },
    "tests.intro": {
-    "en": "Choose the tests to send. The results go to %@.",
+    "en": "Choose the tests to submit. The results go to %@.",
     "vi": "Chọn các bài kiểm tra cần gửi. Kết quả sẽ được gửi đến %@.",
-    "zh": "选择要发送的测试。结果将发送到 %@。",
+    "zh": "选择要提交的测试。结果将发送到 %@。",
     "es": "Elija las pruebas que desea enviar. Los resultados se envían a %@."
    },
    "tests.complete": {
@@ -1223,7 +1223,7 @@ window.ALERT_TEST_SPEC = {
    "tests.stopped": {
     "en": "Stopped after %d of 55 alerts",
     "vi": "Đã dừng sau %d/55 cảnh báo",
-    "zh": "在第 %d 个警报后停止（共 55 个）",
+    "zh": "完成 %d/55 个警报后停止",
     "es": "Detenida tras %d de 55 alertas"
    },
    "tests.unfinished": {
@@ -1343,8 +1343,8 @@ window.ALERT_TEST_SPEC = {
    "study.how_5": {
     "en": "You start with %d practice alerts, one of each type. After each one, you see if you were right.",
     "vi": "Bạn bắt đầu với %d cảnh báo luyện tập, mỗi loại một cảnh báo. Sau mỗi cảnh báo luyện tập, bạn sẽ biết mình trả lời đúng hay sai.",
-    "zh": "先进行 %d 次练习，每种警报一次。每次练习后会显示你是否答对。",
-    "es": "Primero hará %d alertas de práctica, una de cada tipo. Después de cada una, verá si respondió bien."
+    "zh": "先进行 %d 次练习，每种警报类型一次。每次练习后会显示你是否答对。",
+    "es": "Primero recibirá %d alertas de práctica, una de cada tipo. Después de cada una, verá si respondió bien."
    },
    "study.which_hazard": {
     "en": "Which hazard?",
@@ -1355,12 +1355,12 @@ window.ALERT_TEST_SPEC = {
    "study.which_direction": {
     "en": "Which direction?",
     "vi": "Hướng di chuyển nào?",
-    "zh": "哪个移动方向？",
+    "zh": "朝哪个方向移动？",
     "es": "¿Qué dirección?"
    },
    "study.done": {
     "en": "Finished. Thank you!",
-    "vi": "Đã hoàn thành. Cảm ơn bạn!",
+    "vi": "Đã hoàn thành. Cảm ơn bạn!",
     "zh": "已完成，谢谢！",
     "es": "Terminado. ¡Gracias!"
    },
@@ -1389,16 +1389,16 @@ window.ALERT_TEST_SPEC = {
     "es": "Reanudar"
    },
    "study.stop": {
-    "en": "Stop study",
-    "vi": "Dừng nghiên cứu",
-    "zh": "停止研究",
-    "es": "Detener estudio"
+    "en": "Stop test",
+    "vi": "Dừng bài kiểm tra",
+    "zh": "停止测试",
+    "es": "Detener la prueba"
    },
    "study.stop_confirm": {
-    "en": "Stop the study? The answers so far are kept.",
-    "vi": "Dừng nghiên cứu? Các câu trả lời đã có vẫn được giữ lại.",
-    "zh": "停止研究？已有的回答会保留。",
-    "es": "¿Detener el estudio? Las respuestas dadas hasta ahora se conservan."
+    "en": "Stop the test? Your answers so far are kept.",
+    "vi": "Dừng bài kiểm tra? Các câu trả lời đã có vẫn được giữ lại.",
+    "zh": "停止测试？已有的回答会保留。",
+    "es": "¿Detener la prueba? Las respuestas dadas hasta ahora se conservan."
    },
    "study.cancel": {
     "en": "Cancel",
@@ -1438,13 +1438,13 @@ window.ALERT_TEST_SPEC = {
    },
    "finish.emailed_page": {
     "en": "Sent. Thank you! You can close this page.",
-    "vi": "Đã gửi. Cảm ơn bạn! Bạn có thể đóng trang này.",
+    "vi": "Đã gửi. Cảm ơn bạn! Bạn có thể đóng trang này.",
     "zh": "已发送。谢谢！你可以关闭此页面。",
     "es": "Enviado. ¡Gracias! Puede cerrar esta página."
    },
    "finish.attach_send": {
     "en": "Your email app is open. Attach the saved file, then tap Send. Thank you!",
-    "vi": "Ứng dụng email đã mở. Hãy đính kèm tệp đã lưu rồi chạm nút Gửi. Cảm ơn bạn!",
+    "vi": "Ứng dụng email đã mở. Hãy đính kèm tệp đã lưu rồi chạm nút Gửi. Cảm ơn bạn!",
     "zh": "电子邮件应用已打开。请附上已保存的文件，然后轻点“发送”。谢谢！",
     "es": "Su aplicación de correo está abierta. Adjunte el archivo guardado y toque Enviar. ¡Gracias!"
    },
@@ -1475,7 +1475,7 @@ window.ALERT_TEST_SPEC = {
    "study.practice_note": {
     "en": "%d alerts, one of each type",
     "vi": "%d cảnh báo, mỗi loại một cảnh báo",
-    "zh": "%d 个警报，每种一个",
+    "zh": "%d 个警报，每种类型一个",
     "es": "%d alertas, una de cada tipo"
    },
    "study.main_note": {
@@ -1486,14 +1486,14 @@ window.ALERT_TEST_SPEC = {
    },
    "study.rest": {
     "en": "Short break",
-    "vi": "Nghỉ ngắn",
+    "vi": "Nghỉ giải lao",
     "zh": "短暂休息",
-    "es": "Pausa breve"
+    "es": "Descanso breve"
    },
    "study.remaining": {
     "en": "%d alerts left. Tap Begin when you are ready.",
-    "vi": "Còn %d cảnh báo. Nhấn Bắt đầu khi bạn sẵn sàng.",
-    "zh": "还剩 %d 个警报。准备好后请点按“开始”。",
+    "vi": "Còn %d cảnh báo. Hãy chạm nút Bắt đầu khi bạn sẵn sàng.",
+    "zh": "还剩 %d 个警报。准备好后请轻点“开始”。",
     "es": "Quedan %d alertas. Toque Comenzar cuando quiera continuar."
    },
    "study.main": {
@@ -1501,6 +1501,12 @@ window.ALERT_TEST_SPEC = {
     "vi": "Kiểm tra chính thức",
     "zh": "正式测试",
     "es": "Prueba principal"
+   },
+   "appearance.note_qualtrics": {
+    "en": "Choose how the alerts look.",
+    "vi": "Chọn cách hiển thị các cảnh báo.",
+    "zh": "选择警报的外观。",
+    "es": "Elija cómo se ven las alertas."
    }
   }
  },

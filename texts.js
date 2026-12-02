@@ -243,22 +243,22 @@ window.ALERT_TEST_TEXTS = {
    "es": "Prueba principal"
   },
   "study.order_explain": {
-   "en": "Each participant starts with %1$d practice alerts, one of each type, in this order: %2$@. Then come %3$d test alerts, %4$d of each type, mixed in a new random order for every participant. Each type has every hazard twice, and the same hazard never comes twice in a row. A short break comes after every %5$d test alerts.",
-   "vi": "Mỗi người tham gia bắt đầu với %1$d cảnh báo luyện tập, mỗi loại một cảnh báo, theo thứ tự: %2$@. Sau đó là %3$d cảnh báo kiểm tra, mỗi loại %4$d cảnh báo, xen kẽ theo một thứ tự ngẫu nhiên khác nhau cho mỗi người. Mỗi loại có mỗi mối nguy hai lần, và cùng một mối nguy không bao giờ xuất hiện hai lần liền nhau. Sau mỗi %5$d cảnh báo kiểm tra có một lần nghỉ ngắn.",
-   "zh": "每位参与者先进行 %1$d 次练习，每种警报一次，顺序为：%2$@。之后是 %3$d 个测试警报，每种 %4$d 个，按每位参与者各不相同的随机顺序混合出现。每种警报中每种危险各出现两次，同一种危险不会连续出现。每 %5$d 个测试警报后有一次短暂休息。",
-   "es": "Cada participante empieza con %1$d alertas de práctica, una de cada tipo, en este orden: %2$@. Luego vienen %3$d alertas de prueba, %4$d de cada tipo, mezcladas en un orden aleatorio distinto para cada participante. Cada tipo tiene cada peligro dos veces, y el mismo peligro nunca aparece dos veces seguidas. Después de cada %5$d alertas de prueba hay una pausa breve."
+   "en": "Each participant starts with %1$d practice alerts, one of each type, in this order: %2$@. Then come %3$d test alerts, %4$d of each type, mixed in a new random order for every participant. In each type, every hazard appears twice, and the same hazard never comes twice in a row. A short break comes after every %5$d test alerts.",
+   "vi": "Mỗi người tham gia bắt đầu với %1$d cảnh báo luyện tập, mỗi loại một cảnh báo, theo thứ tự: %2$@. Sau đó là %3$d cảnh báo kiểm tra, mỗi loại %4$d cảnh báo, được trộn theo thứ tự ngẫu nhiên, khác nhau cho từng người. Trong mỗi loại, mỗi mối nguy xuất hiện hai lần, và cùng một mối nguy không bao giờ xuất hiện hai lần liền nhau. Sau mỗi %5$d cảnh báo kiểm tra có một lần nghỉ giải lao.",
+   "zh": "每位参与者先进行 %1$d 个练习警报，每种类型一个，顺序为：%2$@。之后是 %3$d 个测试警报，每种类型 %4$d 个，按每位参与者各不相同的随机顺序混合出现。每种类型中每种危险各出现两次，同一种危险不会连续出现。每 %5$d 个测试警报后有一次短暂休息。",
+   "es": "Cada participante empieza con %1$d alertas de práctica, una de cada tipo, en este orden: %2$@. Luego vienen %3$d alertas de prueba, %4$d de cada tipo, mezcladas en un orden aleatorio distinto para cada participante. En cada tipo, cada peligro aparece dos veces, y el mismo peligro nunca aparece dos veces seguidas. Después de cada %5$d alertas de prueba hay un descanso breve."
   },
   "study.remaining": {
    "en": "%d alerts left. Tap Begin when you are ready.",
-   "vi": "Còn %d cảnh báo. Nhấn Bắt đầu khi bạn sẵn sàng.",
-   "zh": "还剩 %d 个警报。准备好后请点按“开始”。",
+   "vi": "Còn %d cảnh báo. Hãy chạm nút Bắt đầu khi bạn sẵn sàng.",
+   "zh": "还剩 %d 个警报。准备好后请轻点“开始”。",
    "es": "Quedan %d alertas. Toque Comenzar cuando quiera continuar."
   },
   "study.rest": {
    "en": "Short break",
-   "vi": "Nghỉ ngắn",
+   "vi": "Nghỉ giải lao",
    "zh": "短暂休息",
-   "es": "Pausa breve"
+   "es": "Descanso breve"
   },
   "study.main_note": {
    "en": "%d alerts. The alert types come in random order.",
@@ -269,7 +269,7 @@ window.ALERT_TEST_TEXTS = {
   "study.practice_note": {
    "en": "%d alerts, one of each type",
    "vi": "%d cảnh báo, mỗi loại một cảnh báo",
-   "zh": "%d 个警报，每种一个",
+   "zh": "%d 个警报，每种类型一个",
    "es": "%d alertas, una de cada tipo"
   },
   "study.begin": {
@@ -287,7 +287,7 @@ window.ALERT_TEST_TEXTS = {
   "study.which_direction": {
    "en": "Which direction?",
    "vi": "Hướng di chuyển nào?",
-   "zh": "哪个移动方向？",
+   "zh": "朝哪个方向移动？",
    "es": "¿Qué dirección?"
   },
   "study.correct": {
@@ -300,17 +300,17 @@ window.ALERT_TEST_TEXTS = {
    "en": "The answer was",
    "vi": "Đáp án đúng là",
    "zh": "正确答案是",
-   "es": "La respuesta era"
+   "es": "La respuesta correcta era"
   },
   "study.no_response": {
    "en": "No response. The answer was",
    "vi": "Không có câu trả lời. Đáp án đúng là",
    "zh": "未作答。正确答案是",
-   "es": "Sin respuesta. La respuesta era"
+   "es": "Sin respuesta. La respuesta correcta era"
   },
   "study.done": {
    "en": "Finished. Thank you!",
-   "vi": "Đã hoàn thành. Cảm ơn bạn!",
+   "vi": "Đã hoàn thành. Cảm ơn bạn!",
    "zh": "已完成，谢谢！",
    "es": "Terminado. ¡Gracias!"
   },
@@ -366,7 +366,7 @@ window.ALERT_TEST_TEXTS = {
    "en": "Voice on iPhone speaker",
    "vi": "Giọng nói qua loa iPhone",
    "zh": "语音通过 iPhone 扬声器播放",
-   "es": "Voz en la bocina del iPhone"
+   "es": "Voz en el altavoz del iPhone"
   },
   "study.running": {
    "en": "The study is running",
@@ -459,10 +459,10 @@ window.ALERT_TEST_TEXTS = {
    "es": "En pausa"
   },
   "study.stop": {
-   "en": "Stop study",
-   "vi": "Dừng nghiên cứu",
-   "zh": "停止研究",
-   "es": "Detener estudio"
+   "en": "Stop test",
+   "vi": "Dừng bài kiểm tra",
+   "zh": "停止测试",
+   "es": "Detener la prueba"
   },
   "study.stop_short": {
    "en": "Stop",
@@ -471,10 +471,10 @@ window.ALERT_TEST_TEXTS = {
    "es": "Detener"
   },
   "study.stop_confirm": {
-   "en": "Stop the study? The answers so far are kept.",
-   "vi": "Dừng nghiên cứu? Các câu trả lời đã có vẫn được giữ lại.",
-   "zh": "停止研究？已有的回答会保留。",
-   "es": "¿Detener el estudio? Las respuestas dadas hasta ahora se conservan."
+   "en": "Stop the test? Your answers so far are kept.",
+   "vi": "Dừng bài kiểm tra? Các câu trả lời đã có vẫn được giữ lại.",
+   "zh": "停止测试？已有的回答会保留。",
+   "es": "¿Detener la prueba? Las respuestas dadas hasta ahora se conservan."
   },
   "study.cancel": {
    "en": "Cancel",
@@ -491,7 +491,7 @@ window.ALERT_TEST_TEXTS = {
   "study.page_intro": {
    "en": "Five types of alert are compared: text, pictogram, voice, text + voice and pictogram + voice. For each alert, the participant taps Answer as soon as they understand it (on the Watch: presses and holds the alert; for a voice-only alert, only once the phrase has played), then answers which hazard it is and how it is moving. A short practice comes first, one alert of each type; then the test alerts come in random order.",
    "vi": "Năm loại cảnh báo được so sánh: chữ, hình biểu tượng, giọng nói, chữ + giọng nói và hình biểu tượng + giọng nói. Với mỗi cảnh báo, người tham gia chạm Trả lời ngay khi hiểu cảnh báo (trên đồng hồ: nhấn giữ cảnh báo; với cảnh báo chỉ có giọng nói, chỉ sau khi phát hết câu), rồi trả lời đó là mối nguy nào và nó đang di chuyển như thế nào. Trước tiên là một phần luyện tập ngắn, mỗi loại một cảnh báo; sau đó các cảnh báo kiểm tra xuất hiện theo thứ tự ngẫu nhiên.",
-   "zh": "本测试比较五种警报：文字、图形符号、语音、文字 + 语音和图形符号 + 语音。每次出现警报时，参与者一理解警报内容就立即轻点“回答”（在手表上则按住警报；仅有语音的警报需播放完毕后才能作答），然后回答是哪种危险以及它如何移动。先进行简短练习，每种警报一次；之后测试警报按随机顺序出现。",
+   "zh": "本测试比较五种警报：文字、图形符号、语音、文字 + 语音和图形符号 + 语音。每次出现警报时，参与者一理解警报内容就立即轻点“回答”（在手表上则按住警报；仅有语音的警报需播放完毕后才能作答），然后回答是哪种危险以及它如何移动。先进行简短练习，每种警报类型一次；之后测试警报按随机顺序出现。",
    "es": "Se comparan cinco tipos de alerta: texto, pictograma, voz, texto + voz y pictograma + voz. En cada alerta, el participante toca Responder en cuanto la entiende (en el reloj, mantiene presionada la alerta; en una alerta solo de voz, solo cuando termina la frase) y luego responde qué peligro es y cómo se mueve. Primero hay una práctica breve, una alerta de cada tipo; luego las alertas de prueba aparecen en orden aleatorio."
   },
   "study.how_title": {
@@ -539,14 +539,14 @@ window.ALERT_TEST_TEXTS = {
   "study.how_5": {
    "en": "You start with %d practice alerts, one of each type. After each one, you see if you were right.",
    "vi": "Bạn bắt đầu với %d cảnh báo luyện tập, mỗi loại một cảnh báo. Sau mỗi cảnh báo luyện tập, bạn sẽ biết mình trả lời đúng hay sai.",
-   "zh": "先进行 %d 次练习，每种警报一次。每次练习后会显示你是否答对。",
-   "es": "Primero hará %d alertas de práctica, una de cada tipo. Después de cada una, verá si respondió bien."
+   "zh": "先进行 %d 次练习，每种警报类型一次。每次练习后会显示你是否答对。",
+   "es": "Primero recibirá %d alertas de práctica, una de cada tipo. Después de cada una, verá si respondió bien."
   },
   "preview.voice_after_stop": {
    "en": "Voice preview after Stop: the speaker is next to the microphone.",
    "vi": "Nghe thử giọng nói sau khi chạm Dừng: loa ở ngay cạnh micrô.",
    "zh": "请在轻点“停止”后试听语音：扬声器就在麦克风旁边。",
-   "es": "Escuche la voz después de Detener: la bocina está junto al micrófono."
+   "es": "Escuche la voz después de Detener: el altavoz está junto al micrófono."
   },
   "preview.direction": {
    "en": "Direction",
@@ -774,7 +774,7 @@ window.ALERT_TEST_TEXTS = {
    "en": "Voice on Watch speaker",
    "vi": "Giọng nói qua loa đồng hồ",
    "zh": "语音通过手表扬声器播放",
-   "es": "Voz en la bocina del reloj"
+   "es": "Voz en el altavoz del reloj"
   },
   "status.recording": {
    "en": "Recording audio",

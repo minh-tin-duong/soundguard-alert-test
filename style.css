@@ -34,6 +34,14 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
 body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Pages scroll only up and down, never sideways: nothing may be wider than the screen (clip, not hidden, so body does
+   not become a scroll container). touch-action manipulation turns off double-tap zoom (on an iPhone, Safari showed pages
+   zoomed in by about 10%, the card's width, as a double tap does, and they could then be dragged sideways); pinch
+   zoom still works. */
+html { overflow-x: hidden; touch-action: manipulation; }
+html, body { max-width: 100%; }
+@supports (overflow-x: clip) { html, body { overflow-x: clip; } }
+#app, #app * { touch-action: manipulation; }
 button { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
 /* Room under the last button for the browser's own bar at the bottom of an iPhone or iPad (Safari's floating tab
@@ -53,7 +61,7 @@ html.ios { --ios-bar: 60px; }
 .page:has(> .card.split) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
                            padding-top: 8px; padding-bottom: 10px; }
 .card.split { flex: 0 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
-.card-scroll { flex: 1 1 auto; min-height: 48px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+.card-scroll { flex: 1 1 auto; min-height: 48px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
                margin: -4px -6px 0; padding: 4px 6px 0; }
 .card-pinned { flex: 0 0 auto; display: flex; flex-direction: column;
                border-top: 1px solid var(--line); margin: 8px -18px 0; padding: 4px 18px 0; }
@@ -62,6 +70,9 @@ html.ios { --ios-bar: 60px; }
 .card-pinned > .row { flex: 0 0 auto; }
 .card-pinned > .row:last-child { margin-top: 12px; }
 .card-pinned .preview-host { margin-top: 8px; }
+/* a message pinned above the buttons (sound check, How it works) takes no room until it has words */
+.card-pinned .msg { margin: 8px 0 0; text-align: center; }
+.card-pinned .msg:empty { min-height: 0; margin: 0; }
 .card.wide { max-width: 760px; }
 .card.center { text-align: center; }
 .card h1 { font-size: 26px; line-height: 1.2; margin: 6px 0 12px; }
