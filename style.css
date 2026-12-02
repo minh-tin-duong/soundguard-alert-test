@@ -48,6 +48,7 @@ button { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight
    bar lies over the page and would cover it); html.ios is set in index.html. 0 elsewhere. */
 :root { --ios-bar: 0px; }
 html.ios { --ios-bar: 60px; }
+html.ios.ios-own-bar { --ios-bar: 0px; }
 
 /* ------------------------------------------------------------------ pages before and after the test */
 .page { min-height: 100vh; min-height: 100dvh; padding: 16px;
