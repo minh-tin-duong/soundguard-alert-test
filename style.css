@@ -36,8 +36,14 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); fo
 body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 button { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
+/* Room under the last button for the browser's own bar at the bottom of an iPhone or iPad (Safari's floating tab
+   bar lies over the page and would cover it); html.ios is set in index.html. 0 elsewhere. */
+:root { --ios-bar: 0px; }
+html.ios { --ios-bar: 60px; }
+
 /* ------------------------------------------------------------------ pages before and after the test */
-.page { min-height: 100vh; min-height: 100dvh; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.page { min-height: 100vh; min-height: 100dvh; padding: 16px;
+        padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--ios-bar)); }
 .card { max-width: 600px; margin: 0 auto; background: var(--card); border-radius: 16px; padding: 20px 18px;
         font-size: 17px; line-height: 1.45; }
 .card.wide { max-width: 760px; }
@@ -111,7 +117,7 @@ button { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight
 
 /* ------------------------------------------------------------------ the test (PhoneStudyView) */
 .study { position: fixed; inset: 0; overflow: hidden; display: flex; flex-direction: column;
-         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+         padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--ios-bar)) env(safe-area-inset-left);
          user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .study.theme-dark { --s-bg: #000; --s-ink: #fff; --s-gray: #8e8e93; --s-green: rgb(48, 209, 89);
                     --s-yellow: rgb(255, 214, 10); --s-btn: rgb(56, 56, 56); --s-red: rgb(255, 69, 58);
@@ -150,7 +156,7 @@ button { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight
 
 .alert-screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .alert-host { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
-.answer-area { flex: 0 0 auto; padding: 0 24px 56px; padding-bottom: max(56px, env(safe-area-inset-bottom)); }
+.answer-area { flex: 0 0 auto; padding: 0 24px 56px; padding-bottom: calc(max(56px, env(safe-area-inset-bottom)) + var(--ios-bar)); }
 .answer { display: block; width: 100%; max-width: 640px; margin: 0 auto; min-height: 80px; border: none;
           border-radius: 16px; font-size: 30px; font-weight: 700; background: var(--s-btn); color: var(--s-ink); cursor: pointer; }
 

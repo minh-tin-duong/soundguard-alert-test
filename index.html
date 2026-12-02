@@ -8,6 +8,11 @@
   <meta name="referrer" content="no-referrer">
   <title>Alert Recognition Test</title>
   <link rel="icon" href="data:,">
+  <script>
+    // iPhone or iPad (iPadOS reports a Mac with touch): room for the browser's bar over the bottom of the page (style.css --ios-bar)
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
+      document.documentElement.classList.add("ios");
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>

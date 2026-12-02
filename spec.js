@@ -1249,16 +1249,16 @@ window.ALERT_TEST_SPEC = {
     "es": "Su código"
    },
    "finish.send_prompt": {
-    "en": "Please send your results to the research team by email.",
-    "vi": "Vui lòng gửi kết quả cho nhóm nghiên cứu qua email.",
-    "zh": "请通过电子邮件将你的结果发送给研究团队。",
-    "es": "Envíe sus resultados al equipo de investigación por correo electrónico."
+    "en": "Please submit your results to the research team.",
+    "vi": "Vui lòng gửi kết quả cho nhóm nghiên cứu.",
+    "zh": "请将你的结果提交给研究团队。",
+    "es": "Envíe sus resultados al equipo de investigación."
    },
    "finish.send": {
-    "en": "Send results by email",
-    "vi": "Gửi kết quả qua email",
-    "zh": "通过电子邮件发送结果",
-    "es": "Enviar resultados por correo"
+    "en": "Submit results",
+    "vi": "Gửi kết quả",
+    "zh": "提交结果",
+    "es": "Enviar resultados"
    },
    "finish.emailed": {
     "en": "Sent. Thank you! You can close the app.",
@@ -1291,22 +1291,22 @@ window.ALERT_TEST_SPEC = {
     "es": "Sin terminar: %d de 60 alertas"
    },
    "tests.sent": {
-    "en": "Sent by email",
-    "vi": "Đã gửi qua email",
-    "zh": "已通过电子邮件发送",
-    "es": "Enviada por correo"
+    "en": "Submitted",
+    "vi": "Đã gửi",
+    "zh": "已提交",
+    "es": "Enviada"
    },
    "tests.not_sent": {
-    "en": "Not sent yet",
+    "en": "Not submitted yet",
     "vi": "Chưa gửi",
-    "zh": "尚未发送",
+    "zh": "尚未提交",
     "es": "Aún no enviada"
    },
    "tests.send": {
-    "en": "Send by email (%d)",
-    "vi": "Gửi qua email (%d)",
-    "zh": "通过电子邮件发送（%d）",
-    "es": "Enviar por correo (%d)"
+    "en": "Submit (%d)",
+    "vi": "Gửi (%d)",
+    "zh": "提交（%d）",
+    "es": "Enviar (%d)"
    },
    "tests.delete": {
     "en": "Delete (%d)",

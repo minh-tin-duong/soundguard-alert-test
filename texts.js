@@ -1007,10 +1007,10 @@ window.ALERT_TEST_TEXTS = {
    "proofread": "2026-12-01"
   },
   "web.saved": {
-   "en": "Your results are saved. You can close this page.",
-   "vi": "Kết quả của bạn đã được lưu. Bạn có thể đóng trang này.",
-   "zh": "你的结果已保存。你可以关闭此页面。",
-   "es": "Sus resultados se han guardado. Puede cerrar esta página.",
+   "en": "Your results are saved.",
+   "vi": "Kết quả của bạn đã được lưu.",
+   "zh": "你的结果已保存。",
+   "es": "Sus resultados se han guardado.",
    "draft": true,
    "proofread": "2026-12-01"
   },
@@ -1023,18 +1023,18 @@ window.ALERT_TEST_TEXTS = {
    "proofread": "2026-12-01"
   },
   "web.download_text": {
-   "en": "If they still cannot be sent, tap Send results by email.",
-   "vi": "Nếu vẫn chưa gửi được, hãy chạm nút Gửi kết quả qua email.",
-   "zh": "如果仍然无法发送，请轻点“通过电子邮件发送结果”。",
-   "es": "Si aún no se pueden enviar, toque Enviar resultados por correo.",
+   "en": "If they still cannot be sent, tap Submit results.",
+   "vi": "Nếu vẫn chưa gửi được, hãy chạm nút Gửi kết quả.",
+   "zh": "如果仍然无法发送，请轻点“提交结果”。",
+   "es": "Si aún no se pueden enviar, toque Enviar resultados.",
    "draft": true,
    "proofread": "2026-12-01"
   },
   "web.kept_here": {
-   "en": "Your results have not been sent. They are kept in this browser. Tap Send results by email to send them.",
-   "vi": "Kết quả của bạn chưa được gửi. Chúng được lưu trong trình duyệt này. Hãy chạm nút Gửi kết quả qua email để gửi.",
-   "zh": "你的结果尚未发送，保存在此浏览器中。轻点“通过电子邮件发送结果”即可发送。",
-   "es": "Sus resultados no se han enviado. Se guardan en este navegador. Toque Enviar resultados por correo para enviarlos.",
+   "en": "Your results have not been sent. They are kept in this browser. Tap Submit results to send them.",
+   "vi": "Kết quả của bạn chưa được gửi. Chúng được lưu trong trình duyệt này. Hãy chạm nút Gửi kết quả để gửi.",
+   "zh": "你的结果尚未发送，保存在此浏览器中。轻点“提交结果”即可发送。",
+   "es": "Sus resultados no se han enviado. Se guardan en este navegador. Toque Enviar resultados para enviarlos.",
    "draft": true,
    "proofread": "2026-12-01"
   },
