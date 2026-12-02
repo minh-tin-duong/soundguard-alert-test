@@ -398,6 +398,8 @@
     /** The phrases as downloaded (not decoded), so a new audio context can decode them again without the network. */
     raw: {},
     lang: null,
+    /** Why the last wake made a new context (none, suspended, interrupted, clock_stopped), for the events. */
+    replaced: "",
     source: null,
     /** The page left the screen since the audio context was made: iPhones can leave it interrupted or silent. */
     stale: false,
@@ -407,12 +409,46 @@
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* Safari 16.4+ only */ }
       if (!this.ctx) this.ctx = new AC({ latencyHint: "interactive" });
       if (this.ctx.state !== "running") this.ctx.resume();
-      // a silent sample inside the tap, which unlocks audio on iOS
-      const b = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
-      const s = this.ctx.createBufferSource();
-      s.buffer = b;
-      s.connect(this.ctx.destination);
-      s.start(0);
+      this.prime();
+    },
+    /** A silent sample inside the tap, which unlocks (or keeps) the audio on iOS. */
+    prime() {
+      try {
+        const b = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+        const s = this.ctx.createBufferSource();
+        s.buffer = b;
+        s.connect(this.ctx.destination);
+        s.start(0);
+      } catch (e) { /* a closed context */ }
+    },
+    /** The context renders: its clock moves on (a stopped one keeps the same time). */
+    async clockMoves(ms) {
+      const c = this.ctx;
+      if (!c || c.state !== "running") return false;
+      const t0 = c.currentTime;
+      await new Promise((r) => setTimeout(r, ms || 150));
+      return c.currentTime > t0;
+    },
+    /**
+     * Resume, and Begin after the page left the screen (web 1.7). A context that still runs is kept and primed inside
+     * the tap: replacing it and closing the old one in the same moment could leave an iPhone silent (web 1.6). Only a
+     * context that iOS stopped (interrupted or suspended: its clock no longer moves, as in web 1.4) is replaced, inside
+     * the tap (renew).
+     */
+    async wake() {
+      const c = this.ctx;
+      if (c && c.state === "running") {
+        this.prime();
+        this.stale = false;
+        if (await this.clockMoves(150)) {
+          if (Object.keys(this.buffers).length < 15) await this.load(this.lang);
+          return true;
+        }
+        this.replaced = "clock_stopped";
+        return this.renew();                 // after the tap: may not start on an iPhone, and is then logged
+      }
+      this.replaced = c ? c.state : "none";
+      return this.renew();
     },
     keepAlive() {
       if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
@@ -448,7 +484,8 @@
       this.ctx = null;
       this.unlock();                       // synchronous, so still inside the tap
       this.stale = false;
-      try { if (old && old.close) old.close().catch(() => {}); } catch (e) { /* already closed */ }
+      // the old context is closed only once the new one plays (closing it at once could switch the sound off)
+      if (old && old.close) setTimeout(() => { try { old.close().catch(() => {}); } catch (e) { /* closed */ } }, 5000);
       if (!Object.keys(this.raw).length) {
         await this.load(this.lang);          // after a page reload: nothing kept, so download them again
       } else {
@@ -1261,6 +1298,10 @@
       if (withVoice) {
         Voice.keepAlive();
         this.voiceTiming = Voice.play(`${t.hazard}_${t.direction}`, () => this.voiceFinished(token, false, answer));
+        // a voice that cannot be heard: the audio clock stands still (logged, so the alert can be checked)
+        Voice.clockMoves(300).then((moves) => {
+          if (!moves && token === this.alertToken) this.logEvent("audio_clock_stalled", "web");
+        });
         if (t.format === "voice") {
           this.fallbackTimer = setTimeout(() => this.voiceFinished(token, true, answer), VOICE_FALLBACK_S * 1000);
         }
@@ -1471,10 +1512,12 @@
       if (btn) btn.disabled = true;
       let ok = false;
       try {
-        ok = await Promise.race([Voice.renew(), new Promise((r) => setTimeout(() => r(false), ms || 3000))]);
+        Voice.replaced = "";
+        ok = await Promise.race([Voice.wake(), new Promise((r) => setTimeout(() => r(false), ms || 3000))]);
       } catch (err) {
         ok = false;
       }
+      if (Voice.replaced) this.logEvent("audio_renewed", Voice.replaced);
       if (!ok) this.logEvent("audio_not_running", "web");
       if (btn) btn.disabled = false;
       this.waking = false;
