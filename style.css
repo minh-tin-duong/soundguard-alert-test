@@ -264,7 +264,3 @@ html.ios { --ios-bar: 60px; }
 .pv-play { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border: none;
            border-radius: 14px; background: #2f6fe4; color: #fff; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
 .pv-play svg path[stroke] { stroke-width: 8; }
-
-/* web 1.10: Preview alerts is a step; Back / Next at the bottom as on the other pages */
-.pv-nav { max-width: 600px; width: 100%; margin: 0 auto; }
-.pv-nav .btn { margin: 0; }

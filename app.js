@@ -815,18 +815,18 @@
         button("−", () => setPct(state.fine * 100 - 1), "btn step"), slider,
         button("+", () => setPct(state.fine * 100 + 1), "btn step")),
       Object.assign(readout, { className: "fine-readout pin" }),
+      // Preview alerts (as SoundGuard Research: Alert screen > Preview alerts); this tap also wakes the sound
+      button(T("settings.preview"), () => { try { Voice.unlock(); } catch (e) { /* no Web Audio */ } stepPreview(); },
+             "btn preview-link"),
       h("p", { class: "muted", text: T("size.hint_screen") }),
       h("div", { class: "row" },
         button(T("nav.back"), () => { state.qIndex = visibleQuestions().length - 1; stepBackground(); }, "btn"),
-        // Next: the Preview alerts page (web 1.10, a step for every participant); this tap also wakes the sound
-        button(T("nav.next"), () => { try { Voice.unlock(); } catch (e) { /* no Web Audio */ } stepPreview(); },
-               "btn primary"))));
+        button(T("nav.next"), () => stepSound(), "btn primary"))));
     draw();
   }
 
   /**
-   * Preview alerts (web 1.8; since web 1.10 a page of its own between Alert size and Sound check, a step for every
-   * participant, with Back / Next), as SoundGuard Research's AlertSizePreview: every format (Text, Pictogram, Voice, Text +
+   * Preview alerts (web 1.8), as SoundGuard Research's AlertSizePreview: every format (Text, Pictogram, Voice, Text +
    * voice, Pictogram + voice, in two rows), every direction (Toward, Away, Constant) and every alarm (‹ 1 of 5 ›), drawn
    * exactly as in the test at the chosen watch size, fine-tune and appearance. A format with a voice plays the phrase
    * when it, the alarm or the direction is chosen, and again with Play again. Back returns to Alert size. What was
@@ -880,10 +880,11 @@
       if (chosen) speak();
     };
     const back = () => { Voice.stop(); stepAlertSize(); };
-    const forward = () => { Voice.stop(); stepSound(); };
     if (!state.size) computeSize();
     showStudy(h("div", { class: "pv-page" },
-      h("div", { class: "pv-head" }, h("p", { class: "pv-title", text: T("settings.preview") })),
+      h("div", { class: "pv-head" },
+        h("button", { type: "button", class: "pv-back", "aria-label": T("nav.back"), onclick: back }, "‹"),
+        h("p", { class: "pv-title", text: T("settings.preview") })),
       h("div", { class: "pv-bar" }, chipRow(formats.slice(0, 3)), chipRow(formats.slice(3)), seg),
       host,
       h("div", { class: "pv-bar pv-bottom" },
@@ -891,8 +892,7 @@
           h("button", { type: "button", class: "pv-arrow", "aria-label": T("preview.back"), onclick: () => step(-1) }, "‹"),
           h("div", { class: "pv-mid" }, count, name),
           h("button", { type: "button", class: "pv-arrow", "aria-label": T("study.next"), onclick: () => step(1) }, "›")),
-        play),
-      h("div", { class: "row pv-nav" }, button(T("nav.back"), back, "btn"), button(T("nav.next"), forward, "btn primary"))));
+        play)));
     audio();
     render(hasVoice(pv.format));
   }
@@ -973,7 +973,7 @@
       h("ol", { class: "steps" }, h("li", { text: T("sound.step1") }), h("li", { text: T("sound.step2") })),
       playButton,
       choiceRow, Object.assign(msg, { className: "msg pin" }),     // "Not quite" / "Correct" in view above Back / Next
-      h("div", { class: "row" }, button(T("nav.back"), () => { try { Voice.unlock(); } catch (e) { /* */ } stepPreview(); }, "btn"), next)));
+      h("div", { class: "row" }, button(T("nav.back"), () => stepAlertSize(), "btn"), next)));
   }
 
   /** A SeededGenerator-like source for the page's own random orders (question buttons): crypto random. */
