@@ -1607,7 +1607,8 @@
     const info = Object.assign({}, info0, { participant: p, platform: "web_app", status: rec.status, n_trials: rows.length,
       server_started: "", server_updated: "" });
     const enc = new TextEncoder();
-    return { stamp, files: [[`session_${stamp}/response_log_${stamp}.csv`, enc.encode(csv)],
+    // UTF-8 with a byte order mark, as the apps write it since Dec 2, 2026, so Excel shows every language right
+    return { stamp, files: [[`session_${stamp}/response_log_${stamp}.csv`, enc.encode("\ufeff" + csv)],
                             [`session_${stamp}/study_info_${stamp}.json`, enc.encode(sortedJSON(info))]] };
   }
 
