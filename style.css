@@ -108,6 +108,8 @@ html.ios.ios-own-bar { --ios-bar: 0px; }
 .btn.tests-link { margin-top: 20px; font-size: 16px; font-weight: 500; }
 .btn.step { width: 52px; min-width: 52px; margin: 0; font-size: 24px; padding: 0; }
 .row { display: flex; gap: 12px; margin-top: 16px; }
+.row.stack { flex-direction: column; gap: 0; }          /* web 1.12: Test not finished, buttons one under another */
+.row.stack .btn { margin: 4px 0; }
 .row .btn { flex: 1; }
 .stack { margin-top: 18px; }
 .choices { display: flex; flex-direction: column; }

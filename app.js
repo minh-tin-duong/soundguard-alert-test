@@ -433,6 +433,11 @@
     /** The phrases as downloaded (not decoded), so a new audio context can decode them again without the network. */
     raw: {},
     lang: null,
+    /**
+     * The language of the phrases in raw / buffers (web 1.12). lang is the language wanted; when they differ (a test
+     * continued from Your tests in another language than the last one this page loaded), the phrases are loaded again.
+     */
+    loadedLang: null,
     /** Why the last wake made a new context (none, suspended, interrupted, clock_stopped), for the events. */
     replaced: "",
     source: null,
@@ -476,7 +481,7 @@
         this.prime();
         this.stale = false;
         if (await this.clockMoves(150)) {
-          if (Object.keys(this.buffers).length < 15) await this.load(this.lang);
+          if (Object.keys(this.buffers).length < 15 || this.loadedLang !== this.lang) await this.load(this.lang);
           return true;
         }
         this.replaced = "clock_stopped";
@@ -489,10 +494,11 @@
       if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     },
     async load(lang) {
-      if (this.lang === lang && Object.keys(this.buffers).length === 15) return;
+      if (this.loadedLang === lang && Object.keys(this.buffers).length === 15) return;
       this.buffers = {};
       this.raw = {};
       this.lang = lang;
+      this.loadedLang = null;
       const jobs = [];
       for (const hz of HAZARDS) {
         for (const d of DIRECTIONS) {
@@ -504,6 +510,7 @@
         }
       }
       await Promise.all(jobs);
+      if (this.lang === lang) this.loadedLang = lang;
     },
     decode(ab) {
       return new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej));
@@ -521,8 +528,9 @@
       this.stale = false;
       // the old context is closed only once the new one plays (closing it at once could switch the sound off)
       if (old && old.close) setTimeout(() => { try { old.close().catch(() => {}); } catch (e) { /* closed */ } }, 5000);
-      if (!Object.keys(this.raw).length) {
-        await this.load(this.lang);          // after a page reload: nothing kept, so download them again
+      if (!Object.keys(this.raw).length || this.loadedLang !== this.lang) {
+        // after a page reload nothing is kept, and a continued test may be in another language: download them again
+        await this.load(this.lang);
       } else {
         const fresh = {};
         await Promise.all(Object.keys(this.raw).map((name) =>
@@ -1185,6 +1193,46 @@
      * not yet answered, comes again after Resume (as when the page leaves the screen).
      */
     restore(rec) {
+      this.restoreSettings(rec);
+      this.info = Object.assign({}, rec.info, { status: "started" });
+      this.restored = true;
+      if (this.position >= this.schedule.length) return this.finish("complete");
+      this.trial = this.schedule[this.position];
+      this.logEvent("page_reloaded", "web");
+      this.sendInfo();
+      window.addEventListener("beforeunload", beforeUnload);
+      preloadImages().catch(() => {});
+      this.enterPaused();
+    },
+
+    /**
+     * web 1.12 (Dec 3, 2026), as the iPhone app's build 18: Your tests > Continue the unfinished test. A stopped (or
+     * not finished) test that was not submitted goes on with the same ID, schedule, language, appearance and alert
+     * size, from the first alert not answered, on an intro that says "Continue the test" and the alerts answered.
+     * Its rows go on in the same session (the database takes the new rows; "finish" sets its status again).
+     */
+    continueTest(rec) {
+      this.restoreSettings(rec);
+      if (this.position >= this.schedule.length) return;
+      this.info = Object.assign({}, rec.info, { status: "started", resumed: (rec.info.resumed || 0) + 1 });
+      delete this.info.end_time;
+      this.restored = false;
+      this.resumedIntro = true;
+      this.trial = this.schedule[this.position];
+      this.logEvent("resume_session", "your_tests");
+      this.sendInfo();
+      this.saveLocal();
+      Active.set(this.participant);
+      Setup.clear();
+      keepScreenOn();
+      enterFullscreen();
+      window.addEventListener("beforeunload", beforeUnload);
+      preloadImages().catch(() => {});
+      this.enterIntro(this.trial);
+    },
+
+    /** A saved test's language, appearance, alert size, ID, schedule and answers so far (restore, continueTest). */
+    restoreSettings(rec) {
       const info = rec.info;
       state.lang = rec.lang;
       document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : state.lang;
@@ -1201,18 +1249,10 @@
       this.rows = (rec.rows || []).slice();
       this.position = this.rows.length;
       this.events = (info.events || []).slice();
-      this.info = Object.assign({}, info, { status: "started" });
       this.pauseRequested = false;
-      this.restored = true;
-      if (this.position >= this.schedule.length) return this.finish("complete");
-      this.trial = this.schedule[this.position];
+      this.resumedIntro = false;
       Voice.lang = state.lang;
       Voice.stale = true;
-      this.logEvent("page_reloaded", "web");
-      this.sendInfo();
-      window.addEventListener("beforeunload", beforeUnload);
-      preloadImages().catch(() => {});
-      this.enterPaused();
     },
 
     baseInfo() {
@@ -1323,14 +1363,23 @@
       this.trial = t;
       this.phase = "intro";
       Voice.keepAlive();
+      // continued from Your tests (web 1.12): "Continue the test", the alerts answered and the alerts left
+      const resumed = this.resumedIntro;
       showStudy(
         h("div", { class: "study-scroll" },
-          h("p", { class: "intro-title", text: this.introTitle(t) }),
-          h("p", { class: "intro-note", text: this.introNote(t) })),
+          h("p", { class: "intro-title", text: resumed ? T("finish.continue") : this.introTitle(t) }),
+          h("p", { class: "intro-note", text: resumed ? T("finish.progress", this.rows.length) : this.introNote(t) }),
+          resumed ? h("p", { class: "intro-note", text: T("study.remaining", this.schedule.length - this.rows.length) })
+                  : null),
         h("div", { class: "study-bottom" },
           button(T("study.begin"), async (e) => {
             if (this.phase !== "intro" || this.waking) return;
-            if (Voice.stale) await this.wakeAudio(e.currentTarget); else Voice.keepAlive();
+            // the phrases may have to be downloaded first (a continued test on a page opened again, or in another
+            // language): then up to 20 s, as Resume after a reload
+            const download = !Object.keys(Voice.raw).length || Voice.loadedLang !== Voice.lang;
+            if (Voice.stale) await this.wakeAudio(e.currentTarget, download ? 20000 : 3000); else Voice.keepAlive();
+            if (Object.keys(Voice.buffers).length < 15) this.logEvent("voice_not_loaded", "web");
+            this.resumedIntro = false;
             if (this.phase === "intro") this.enterReady();
           }, "sbtn green begin"),
           this.controls(null)));
@@ -1432,6 +1481,7 @@
       if (withVoice) {
         Voice.keepAlive();
         this.voiceTiming = Voice.play(`${t.hazard}_${t.direction}`, () => this.voiceFinished(token, false, answer));
+        if (!this.voiceTiming) this.logEvent("voice_not_played", "web");       // web 1.12: no phrase or no audio
         // a voice that cannot be heard: the audio clock stands still (logged, so the alert can be checked)
         Voice.clockMoves(300).then((moves) => {
           if (!moves && token === this.alertToken) this.logEvent("audio_clock_stalled", "web");
@@ -1663,23 +1713,41 @@
         first ? button(first, action, "sbtn outline") : null,
         button(T("study.stop"), () => {
           if (this.phase === "ready" || this.phase === "waiting") this.pause("web_stop");
-          this.confirmStop();
+          this.stopPage();
         }, "sbtn outline red"));
     },
 
-    confirmStop() {
-      const box = h("div", { class: "modal-back" },
-        h("div", { class: "modal", role: "dialog", "aria-modal": "true" },
-          h("p", { text: T("study.stop_confirm") }),
-          button(T("study.stop"), () => { box.remove(); this.stop(); }, "sbtn red-fill"),
-          button(T("study.cancel"), () => box.remove(), "sbtn outline")));
-      app.appendChild(box);
+    /**
+     * web 1.12 (Dec 3, 2026; replaces the Stop question, as the iPhone app's build 18): "Test not finished", the
+     * alerts answered, a request to finish all 55, and Continue the test (first), Submit results (ends the test and
+     * opens Your tests: send, delete or take again) or Close (ends the test; the results stay in Your tests). No tick:
+     * the test is complete only when the results are submitted. The test stays paused (or on its intro) behind it, so
+     * a reload comes back to it paused.
+     */
+    stopPage() {
+      if (this.phase !== "paused" && this.phase !== "intro") return;
+      const from = this.phase;
+      this.logEvent("stop_page", "web");
+      show(h("main", { class: "card center" },
+        warnIcon(),
+        h("h1", { text: T("finish.not_finished") }),
+        h("p", { class: "lead", text: T("finish.progress", this.rows.length) }),
+        h("p", { text: T("finish.please_continue") }),
+        h("div", { class: "row stack" },
+          button(T("finish.continue"), (e) => {
+            this.logEvent("stop_cancelled", "web");
+            if (from === "intro") this.enterIntro(this.trial);
+            else { this.enterPaused(); this.resume(e); }
+          }, "btn primary"),
+          button(T("finish.send"), () => this.stop(true), "btn"),
+          button(T("study.close"), () => { this.stop(false); stepOpen(); }, "btn"))));
     },
 
-    stop() {
+    stop(thenSubmit) {
       if (this.phase === "off" || this.phase === "finished") return;
-      this.logEvent("stop", "web");
+      this.logEvent(thenSubmit ? "stop_submit" : "stop", "web");
       this.finish("stopped");
+      if (thenSubmit) stepYourTests("finish", [this.participant]);
     },
 
     finish(status) {
@@ -1739,6 +1807,16 @@
     return svgIcon([["M50 6 A44 44 0 1 1 49.9 6 Z", "currentColor"],
                     ["M29 51 L44 66 L72 36", null, state.theme === "light" ? "#fff" : "#000"]], green(), 80);
   }
+  function warnIcon() {        // not finished (web 1.12): amber, as the pause icon
+    return svgIcon([["M50 6 A44 44 0 1 1 49.9 6 Z", "currentColor"],
+                    ["M50 26 L50 56 M50 73 L50 74", null, state.theme === "light" ? "#fff" : "#000"]],
+                   state.theme === "light" ? "rgb(140, 98, 0)" : "rgb(255, 214, 10)", 80);
+  }
+  function mailIcon() {        // all 55 answered, results not submitted yet (web 1.12): no tick before submitting
+    const ink = state.theme === "light" ? "#fff" : "#000";
+    return svgIcon([["M50 6 A44 44 0 1 1 49.9 6 Z", "currentColor"],
+                    ["M27 34 L73 34 L73 66 L27 66 Z", null, ink], ["M27 36 L50 53 L73 36", null, ink]], green(), 80);
+  }
   function pauseIcon() {
     return svgIcon([["M50 6 A44 44 0 1 1 49.9 6 Z", "currentColor"],
                     ["M40 32 L40 68 M60 32 L60 68", null, state.theme === "light" ? "#fff" : "#000"]],
@@ -1777,14 +1855,18 @@
     Outbox.listeners = [update];
     // the email is pointed to when sending has failed three times, or after 45 s without success
     if (CFG.endpoint) gaveUpTimer = setTimeout(() => { if (Outbox.pending(study.participant)) offerEmail(); }, 45000);
+    // web 1.12: no tick and no "Thank you" before the results are submitted (the tick comes on stepSentThanks)
+    const stopped = study.info.status === "stopped";
     show(h("main", { class: "card center" },
-      checkIcon(),
-      h("h1", { text: T(study.info.status === "stopped" ? "finish.stopped" : "study.done") }),
+      stopped ? warnIcon() : mailIcon(),
+      h("h1", { text: T(stopped ? "finish.not_finished" : "finish.last_step") }),
+      h("p", { class: "lead", text: stopped ? T("finish.progress", study.rows.length) : T("finish.all_answered") }),
       h("p", { class: "muted", text: T("finish.your_code") }),
       h("p", { class: "pid", text: study.participant }),
+      h("p", { text: T(stopped ? "finish.send_prompt" : "finish.complete_note") }),
       status, extra,
       button(T("finish.send"), () => { clearTimeout(gaveUpTimer); stepYourTests("finish", [study.participant]); },
-             "btn"),
+             "btn primary"),                       // web 1.12: the last step, so the main button
       h("p", { class: "muted contact" }, withMailLinks(T("finish.contact")))));
     update();
     Outbox.flush();
@@ -1942,6 +2024,18 @@
     const ticked = new Set((preselect || []).filter((id) => tests.some((t) => t.participant === id)));
     const status = h("p", { class: "msg", "aria-live": "polite", text: message || "" });
     const send = button(T("tests.send", ticked.size), () => sendByEmail(), "btn primary");
+    // web 1.12: one unfinished test ticked that was not submitted can be continued (Continue the unfinished test)
+    const continuable = () => {
+      if (ticked.size !== 1) return null;
+      const t = tests.find((x) => ticked.has(x.participant));
+      return t && t.status !== "complete" && !t.emailed && (t.alerts_done || 0) < (t.alerts_total || 55) && t.info
+        ? t : null;
+    };
+    const goOn = button(T("tests.continue"), () => {
+      const t = continuable();
+      if (t) { Outbox.listeners = []; Study.continueTest(t); }
+    }, "btn primary continue");
+    const goOnNote = h("p", { class: "muted", text: T("tests.continue_note") });
     const del = button(T("tests.delete", ticked.size), () => confirmDelete(), "btn danger");
     const boxes = [];
     // Select all ticks every test (to send or delete them together); Deselect all when all are ticked
@@ -1955,6 +2049,7 @@
     }, "btn link select-all");
     const refresh = () => {
       send.disabled = del.disabled = ticked.size === 0;
+      goOn.style.display = goOnNote.style.display = continuable() ? "" : "none";   // .btn sets display: block
       send.textContent = T("tests.send", ticked.size);
       del.textContent = T("tests.delete", ticked.size);
       selectAll.textContent = T(allTicked() ? "tests.deselect_all" : "tests.select_all");
@@ -2025,6 +2120,7 @@
       tests.length ? h("div", { class: "tests-head" }, h("span", { text: T("tests.list") }), selectAll) : null,
       tests.length ? h("div", { class: "tests" }, rows) : h("p", { text: T("web.tests_empty") }),
       status,
+      tests.length ? h("div", { class: "stack" }, goOnNote, goOn) : null,
       tests.length ? h("div", { class: "row" }, send, del) : null,
       h("div", { class: "stack" },
         button(T("tests.again"), () => takeTestAgain(), "btn primary"),

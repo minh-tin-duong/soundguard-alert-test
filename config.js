@@ -6,7 +6,7 @@ window.ALERT_TEST_CONFIG = {
   // The study's email (spec results_email): the To: of Send by email on Your tests, shown there as "Results go to".
   studyEmail: "tind@clemson.edu",
   // Written into study_info as app_or_page_version.
-  pageVersion: "web 1.11 (2026-12-02)",
+  pageVersion: "web 1.12 (2026-12-03)",
   // The appearance preselected at the Language step; the participant chooses Light or Dark there.
   // The lab app's own default is dark (PhoneStudy.theme, AlertEngine.hudTheme).
   theme: "light",
