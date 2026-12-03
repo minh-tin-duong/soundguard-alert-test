@@ -1183,6 +1183,48 @@
         "zh": "测试已停止，谢谢！",
         "es": "Prueba detenida. ¡Gracias!"
       },
+      "finish.not_finished": {
+        "en": "Test not finished",
+        "vi": "Bài kiểm tra chưa hoàn thành",
+        "zh": "测试尚未完成",
+        "es": "Prueba sin terminar"
+      },
+      "finish.progress": {
+        "en": "You have answered %d of 55 alerts.",
+        "vi": "Bạn đã trả lời %d/55 cảnh báo.",
+        "zh": "你已回答 %d/55 个警报。",
+        "es": "Ha respondido %d de 55 alertas."
+      },
+      "finish.please_continue": {
+        "en": "Please continue the test and answer all 55 alerts.",
+        "vi": "Vui lòng tiếp tục bài kiểm tra và trả lời đủ 55 cảnh báo.",
+        "zh": "请继续测试，回答全部 55 个警报。",
+        "es": "Continúe la prueba y responda las 55 alertas."
+      },
+      "finish.continue": {
+        "en": "Continue the test",
+        "vi": "Tiếp tục bài kiểm tra",
+        "zh": "继续测试",
+        "es": "Continuar la prueba"
+      },
+      "finish.last_step": {
+        "en": "Last step: submit your results",
+        "vi": "Bước cuối: gửi kết quả",
+        "zh": "最后一步：提交结果",
+        "es": "Último paso: envíe sus resultados"
+      },
+      "finish.all_answered": {
+        "en": "You have answered all 55 alerts.",
+        "vi": "Bạn đã trả lời đủ 55 cảnh báo.",
+        "zh": "你已回答全部 55 个警报。",
+        "es": "Ha respondido las 55 alertas."
+      },
+      "finish.complete_note": {
+        "en": "The test is complete only after you submit your results.",
+        "vi": "Bài kiểm tra chỉ hoàn tất sau khi bạn gửi kết quả.",
+        "zh": "提交结果后，测试才算完成。",
+        "es": "La prueba se completa solo cuando envía sus resultados."
+      },
       "finish.your_code": {
         "en": "Your code",
         "vi": "Mã của bạn",
@@ -1268,10 +1310,22 @@
         "es": "Eliminar"
       },
       "tests.again": {
-        "en": "Take the test again",
-        "vi": "Làm lại bài kiểm tra",
-        "zh": "重新进行测试",
-        "es": "Hacer la prueba de nuevo"
+        "en": "Take the whole test again",
+        "vi": "Làm lại toàn bộ bài kiểm tra",
+        "zh": "重新进行整个测试",
+        "es": "Hacer toda la prueba de nuevo"
+      },
+      "tests.continue": {
+        "en": "Continue the unfinished test",
+        "vi": "Tiếp tục làm bài kiểm tra dang dở",
+        "zh": "继续未完成的测试",
+        "es": "Continuar la prueba sin terminar"
+      },
+      "tests.continue_note": {
+        "en": "The test goes on from the first alert you have not answered, with the same code.",
+        "vi": "Bài kiểm tra sẽ tiếp tục từ cảnh báo đầu tiên bạn chưa trả lời, với cùng mã của bạn.",
+        "zh": "测试将从你尚未回答的第一个警报继续，编号不变。",
+        "es": "La prueba continúa desde la primera alerta que no ha respondido, con el mismo código."
       },
       "tests.empty": {
         "en": "There are no tests on this iPhone.",
