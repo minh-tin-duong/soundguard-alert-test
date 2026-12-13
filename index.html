@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Alert Recognition Test</title>
+  <link rel="icon" href="data:,">
+  <script>
+    // iPhone or iPad (iPadOS reports a Mac with touch): room for the browser's bar over the bottom of the page (style.css --ios-bar).
+    // web 1.11: only Safari's floating bar lies over the page; Chrome, Firefox, Edge and in-app browsers (Zalo, Facebook...)
+    // keep their bar below the page, so they get no extra room (ios-own-bar).
+    var ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+      document.documentElement.classList.add("ios");
+      if (/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Zalo|FBAN|FBAV|Instagram|Line\//.test(ua)) document.documentElement.classList.add("ios-own-bar");
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="page" aria-live="polite"></div>
+  <noscript><p style="padding:16px">This test needs JavaScript. Please turn it on, or use another browser.</p></noscript>
+  <script src="config.js"></script>
+  <script src="spec.js"></script>
+  <script src="texts.js"></script>
+  <script src="schedule.js"></script>
+  <script src="alert_view.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

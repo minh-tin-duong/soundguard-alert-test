@@ -1,0 +1,19 @@
+Copyright (c) 2026 Minh Tin Duong. All rights reserved.
+
+This repository holds the files of the Alert Recognition Test web page
+(SoundGuard alert study), published only so that the page can be served at
+https://minh-tin-duong.github.io/soundguard-alert-test/.
+
+Code (HTML, CSS and JavaScript): all rights reserved. No permission is granted
+to copy, modify, distribute, host or reuse it, in whole or in part, without the
+written permission of the copyright holder.
+
+Study content (texts, alert designs, pictogram artwork in assets/, voice
+recordings in stimuli/): licensed under Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0),
+https://creativecommons.org/licenses/by-nc-nd/4.0/. You may share it unchanged,
+for non-commercial use, with credit to Minh Tin Duong. You may not share
+changed versions.
+
+Taking part in the study through the live page is allowed and needs no further
+permission.
